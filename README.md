@@ -38,7 +38,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download this repo (green **Code** button, then **Download ZIP**) or grab the zip from Releases
+1. Download this repo (green **Code** button, then **Download ZIP**) and unzip it
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
