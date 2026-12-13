@@ -110,13 +110,15 @@ If an update changes the interface number and the addon shows up as "out of date
 
 ## Older versions
 
-Every release is tagged, so if an update breaks something you can grab the last one that worked:
+Every previous release is kept in the [`versions`](versions) folder, so if an update breaks something you can roll back:
 
-1. Go to the repo's **Tags** page: https://github.com/265ada/RestedReminder/tags
-2. Pick the version you want and download its zip
-3. Replace your `RestedReminder` folder with the one from that zip and `/reload`
+1. Open `versions/<version>/RestedReminder` here on GitHub (or in the Download ZIP)
+2. Copy that `RestedReminder` folder over the one in your AddOns folder
+3. `/reload`
+
+The installed addon also keeps a copy of each older version in `AddOns\RestedReminder\_versions\`. WoW ignores that folder, it's just there so you can copy the files back without downloading anything.
 
 | Version | What changed |
 |---|---|
-| 1.1.0 | Nearest inn distance, travel time and Waypoint button (uses Questie), `/rr inn` |
+| 1.1.0 (current) | Nearest inn distance, travel time and Waypoint button (uses Questie), `/rr inn` |
 | 1.0.0 | First release: logout reminder popup, `/rr test`, `/rr sound`, `/rr reset` |
