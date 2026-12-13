@@ -107,3 +107,16 @@ If an update changes the interface number and the addon shows up as "out of date
 - **Popup never shows up:** Run `/rr test`. If nothing happens, the addon isn't loading. Check that it's enabled in the AddOns list and that the folder structure matches the Install section.
 - **It doesn't show when I log out:** You're probably in a rested area already (inn or capital city). Check for the "zzz" on your portrait.
 - **I want it quieter:** `/rr sound` turns the alert sound off.
+
+## Older versions
+
+Every release is tagged, so if an update breaks something you can grab the last one that worked:
+
+1. Go to the repo's **Tags** page: https://github.com/265ada/RestedReminder/tags
+2. Pick the version you want and download its zip
+3. Replace your `RestedReminder` folder with the one from that zip and `/reload`
+
+| Version | What changed |
+|---|---|
+| 1.1.0 | Nearest inn distance, travel time and Waypoint button (uses Questie), `/rr inn` |
+| 1.0.0 | First release: logout reminder popup, `/rr test`, `/rr sound`, `/rr reset` |
