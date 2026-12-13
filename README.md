@@ -20,6 +20,20 @@ That's it. It doesn't stop or delay your logout. You can:
 
 If you're already in an inn or a capital city, you won't see anything, since you're resting there already.
 
+### Nearest inn (needs Questie)
+
+If you have [Questie](https://www.curseforge.com/wow/addons/questie) installed, the popup also tells you where the closest friendly inn is:
+
+> Nearest inn: **Innkeeper Farley**, Elwynn Forest
+> 842 yards, about 2m 00s running
+
+- Only inns your faction can use are counted, and only ones on the continent you're on
+- Distance is a straight line ("as the crow flies"), so real travel is usually a bit longer because of roads, hills and walls
+- Time is worked out from your run speed (7 yards a second on foot). If you're moving faster right now (mounted, speed buff), it shows that time too
+- Click **Waypoint** to drop a map pin on the inn. Cancel the logout and follow the arrow
+
+Without Questie the popup still works, it just says to install Questie instead of showing the inn.
+
 ## How it works
 
 The addon listens for three game events:
@@ -33,6 +47,8 @@ The addon listens for three game events:
 To tell if you're resting, it uses `IsResting()`, the same check that puts the "zzz" on your character portrait. If that's true, the addon stays quiet.
 
 When the popup shows, it also plays the raid warning sound so you notice it, even if you're tabbed out or looking somewhere else. You can turn the sound off (see the commands below).
+
+For the nearest inn, it reads Questie's innkeeper list (the same one Questie uses for its Townsfolk map icons), turns each innkeeper's map coordinates into world coordinates with `C_Map.GetWorldPosFromMapPos`, does the same for your position, and picks the closest one on your continent.
 
 It doesn't read any combat data, so the Midnight/Forever addon restrictions (secret values) don't affect it.
 
@@ -54,6 +70,7 @@ You can use `/rr` or `/restedreminder`.
 | Command | What it does |
 |---|---|
 | `/rr test` | Shows the popup right now so you can see what it looks like and move it |
+| `/rr inn` | Prints the nearest inn in chat and sets a waypoint on it (works any time, no logout needed) |
 | `/rr sound` | Toggles the alert sound on or off (it's on by default) |
 | `/rr reset` | Puts the popup back in its default spot |
 | `/rr` | Lists the commands in chat |
