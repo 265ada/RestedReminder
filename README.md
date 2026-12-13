@@ -12,11 +12,12 @@ When you type `/logout` or `/quit` (or hit Log Out / Exit Game from the menu) an
 > Log out at an Inn to earn rested XP.
 > [Dismiss]
 
-That's it. It doesn't stop or delay your logout. You can:
+On its own, it never stops or delays your logout. You can:
 
 - **Click Dismiss** to close it
 - **Just ignore it** and let the logout finish like normal
 - **Cancel the logout** (click Cancel or move your character) and the popup closes by itself
+- **Click Waypoint** (when the nearest inn is shown) to pin the inn on your map and cancel the logout in one click
 
 If you're already in an inn or a capital city, you won't see anything, since you're resting there already.
 
@@ -30,7 +31,7 @@ If you have **QuestieDB** enabled, the popup also tells you where the closest fr
 - Only inns your faction can use are counted, and only ones on the continent you're on
 - Distance is a straight line ("as the crow flies"), so real travel is usually a bit longer because of roads, hills and walls
 - Time is worked out from your run speed (7 yards a second on foot). If you're moving faster right now (mounted, speed buff), it shows that time too
-- Click **Waypoint** to drop a map pin on the inn. Cancel the logout and follow the arrow
+- Click **Waypoint** to drop a map pin on the inn. It also cancels the logout and closes the logout timer for you, so you can start running there right away
 
 Without QuestieDB the popup still works, it just says to enable QuestieDB instead of showing the inn.
 
@@ -56,7 +57,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.2.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.2.0.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.3.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.3.0.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -122,6 +123,7 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.2.0 (current) | Works with just QuestieDB, no full Questie needed. Inn list is built in the background and cached |
+| 1.3.0 (current) | Waypoint button now also cancels the logout and closes the logout timer so you can move right away |
+| 1.2.0 | Works with just QuestieDB, no full Questie needed. Inn list is built in the background and cached |
 | 1.1.0 | Nearest inn distance, travel time and Waypoint button (uses Questie), `/rr inn` |
 | 1.0.0 | First release: logout reminder popup, `/rr test`, `/rr sound`, `/rr reset` |

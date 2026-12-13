@@ -272,7 +272,24 @@ dismiss:SetScript("OnClick", function() popup:Hide() end)
 local waypoint = CreateFrame("Button", nil, popup, "UIPanelButtonTemplate")
 waypoint:SetSize(110, 22)
 waypoint:SetText("Waypoint")
-waypoint:SetScript("OnClick", function() SetInnWaypoint(popup.inn) end)
+-- Set the pin, then cancel the logout/quit so you can start moving right away
+local function CancelPendingLogout()
+    local kind = popup.logoutKind
+    popup.logoutKind = nil
+    if kind == "quit" then
+        if CancelQuit then CancelQuit() end
+        StaticPopup_Hide("QUIT")
+    elseif kind == "logout" then
+        if CancelLogout then CancelLogout() end
+        StaticPopup_Hide("CAMP")
+    end
+end
+
+waypoint:SetScript("OnClick", function()
+    SetInnWaypoint(popup.inn)
+    CancelPendingLogout()
+    popup:Hide()
+end)
 
 local function LayoutButtons()
     dismiss:ClearAllPoints()
@@ -326,9 +343,11 @@ f:SetScript("OnEvent", function(self, event, arg1)
     elseif event == "PLAYER_CAMPING" or event == "PLAYER_QUITING" then
         if not IsResting() then
             ShowPopup()
+            popup.logoutKind = (event == "PLAYER_QUITING") and "quit" or "logout"
         end
 
     elseif event == "LOGOUT_CANCEL" then
+        popup.logoutKind = nil
         popup:Hide()
     end
 end)
@@ -342,6 +361,7 @@ SlashCmdList.RESTEDREMINDER = function(msg)
     local cmd = (msg or ""):lower():match("^(%S*)")
     if cmd == "test" then
         ShowPopup()
+        popup.logoutKind = nil
     elseif cmd == "inn" then
         local inn, line = InnSummary()
         Print((line or ""):gsub("\n", ", "))
