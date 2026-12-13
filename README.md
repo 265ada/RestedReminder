@@ -20,9 +20,9 @@ That's it. It doesn't stop or delay your logout. You can:
 
 If you're already in an inn or a capital city, you won't see anything, since you're resting there already.
 
-### Nearest inn (needs Questie)
+### Nearest inn (needs QuestieDB)
 
-If you have [Questie](https://www.curseforge.com/wow/addons/questie) installed, the popup also tells you where the closest friendly inn is:
+If you have **QuestieDB** enabled, the popup also tells you where the closest friendly inn is. You don't need the full Questie addon (or its quest tracker), just the QuestieDB database:
 
 > Nearest inn: **Innkeeper Farley**, Elwynn Forest
 > 842 yards, about 2m 00s running
@@ -32,7 +32,9 @@ If you have [Questie](https://www.curseforge.com/wow/addons/questie) installed, 
 - Time is worked out from your run speed (7 yards a second on foot). If you're moving faster right now (mounted, speed buff), it shows that time too
 - Click **Waypoint** to drop a map pin on the inn. Cancel the logout and follow the arrow
 
-Without Questie the popup still works, it just says to install Questie instead of showing the inn.
+Without QuestieDB the popup still works, it just says to enable QuestieDB instead of showing the inn.
+
+The first time you log in (and after QuestieDB updates), the addon scans QuestieDB for innkeepers in the background, spread out so it doesn't lag. It takes a few seconds and the result is saved, so after that it's instant. If you log out during those first few seconds, the popup says the inn list is still loading.
 
 ## How it works
 
@@ -48,13 +50,13 @@ To tell if you're resting, it uses `IsResting()`, the same check that puts the "
 
 When the popup shows, it also plays the raid warning sound so you notice it, even if you're tabbed out or looking somewhere else. You can turn the sound off (see the commands below).
 
-For the nearest inn, it reads Questie's innkeeper list (the same one Questie uses for its Townsfolk map icons), turns each innkeeper's map coordinates into world coordinates with `C_Map.GetWorldPosFromMapPos`, does the same for your position, and picks the closest one on your continent.
+For the nearest inn, it reads QuestieDB's NPC data through its public API (`GetLibQuestieDB`), finds every innkeeper your faction can use, turns each innkeeper's map coordinates into world coordinates with `C_Map.GetWorldPosFromMapPos`, does the same for your position, and picks the closest one on your continent.
 
 It doesn't read any combat data, so the Midnight/Forever addon restrictions (secret values) don't affect it.
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.1.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.1.0.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.2.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.2.0.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -120,5 +122,6 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.1.0 (current) | Nearest inn distance, travel time and Waypoint button (uses Questie), `/rr inn` |
+| 1.2.0 (current) | Works with just QuestieDB, no full Questie needed. Inn list is built in the background and cached |
+| 1.1.0 | Nearest inn distance, travel time and Waypoint button (uses Questie), `/rr inn` |
 | 1.0.0 | First release: logout reminder popup, `/rr test`, `/rr sound`, `/rr reset` |

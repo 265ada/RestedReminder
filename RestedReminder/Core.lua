@@ -1,7 +1,7 @@
 -- Rested Reminder
 -- When the logout/quit countdown starts and you're NOT in a rested area,
 -- shows a reminder to log out at an inn, plus the nearest friendly inn's
--- distance and travel time (uses Questie's innkeeper data when installed).
+-- distance and travel time (uses QuestieDB's NPC data; full Questie not needed).
 local ADDON = ...
 
 local defaults = { sound = true, point = { "TOP", "TOP", 0, -120 } }
@@ -18,54 +18,123 @@ local function safe(v)
 end
 
 ---------------------------------------------------------------------------
--- Nearest inn lookup (Questie)
+-- Nearest inn lookup (QuestieDB; full Questie not required)
 ---------------------------------------------------------------------------
 local BASE_RUN_SPEED = 7 -- yards per second, unbuffed on foot
+local QDB_CONTRACT = 6
 
-local innCache -- list of { name, uiMapId, x, y, continent, wx, wy }
+local lib              -- LibQuestieDB
+local innIds           -- innkeeper NPC ids (cached in SavedVariables per QuestieDB version)
+local scanning = false
+local innCache         -- list of { name, uiMapId, x, y, continent, wx, wy }
 
-local function QuestieReady()
-    return QuestieLoader and Questie and Questie.db and Questie.db.char
-        and Questie.db.char.townsfolk and Questie.db.char.townsfolk["Innkeeper"]
-        and (not Questie.API or Questie.API.isReady ~= false)
+local function GetQDB()
+    if lib then return lib end
+    if not GetLibQuestieDB then return nil end
+    local ok, l = pcall(GetLibQuestieDB, QDB_CONTRACT, ADDON)
+    if ok and l then lib = l end
+    return lib
+end
+
+local function QDBVersion()
+    local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    return get and get("QuestieDB", "Version") or "?"
+end
+
+-- areaId -> uiMapId, from QuestieDB's Forever zone support data
+local areaToUiMap, dungeonAreas
+local function LoadZoneTables()
+    if areaToUiMap then return true end
+    local zoneDB = lib.Support and lib.Support.Get and lib.Support.Get("ZoneDB")
+    local priv = zoneDB and zoneDB.private
+    if not priv then return false end
+
+    local function decode(v)
+        if type(v) == "table" then return v end
+        if type(v) == "string" then
+            local fn = loadstring(v)
+            if fn then
+                local ok, t = pcall(fn)
+                if ok and type(t) == "table" then return t end
+            end
+        end
+    end
+
+    local base = decode(priv.areaIdToUiMapId) or {}
+    local override = decode(priv.areaIdToUiMapIdOverride) or {}
+    areaToUiMap = setmetatable({}, { __index = function(_, k)
+        local v = override[k]
+        if v == nil then v = base[k] end
+        return v
+    end })
+    dungeonAreas = (type(priv.dungeons) == "table") and priv.dungeons or {}
+    return true
+end
+
+-- One time scan of every NPC for the innkeeper flag, spread over frames so it doesn't hitch.
+local function ScanInnkeepers()
+    if innIds or scanning or not GetQDB() then return end
+    local version = QDBVersion()
+    if db.innIds and db.innIds.version == version and db.innIds.faction == UnitFactionGroup("player") then
+        innIds = db.innIds.ids
+        return
+    end
+
+    local flag = lib.Enum and lib.Enum.npcFlags and lib.Enum.npcFlags.INNKEEPER
+    if not flag then return end
+    local ids = lib.Npc.GetAllIds()
+    if not ids then return end
+
+    scanning = true
+    local found, i, n = {}, 1, #ids
+    local faction = UnitFactionGroup("player")
+    C_Timer.NewTicker(0.01, function(ticker)
+        local stop = math.min(i + 1500, n)
+        for j = i, stop do
+            local id = ids[j]
+            local flags = lib.Npc.npcFlags(id)
+            if flags and bit.band(flags, flag) ~= 0 then
+                local friendly = lib.Npc.friendlyToFaction(id)
+                if (not friendly) or friendly == "AH"
+                    or (faction == "Alliance" and friendly == "A")
+                    or (faction == "Horde" and friendly == "H") then
+                    found[#found + 1] = id
+                end
+            end
+        end
+        i = stop + 1
+        if i > n then
+            ticker:Cancel()
+            innIds = found
+            scanning = false
+            db.innIds = { version = version, faction = faction, ids = found }
+        end
+    end)
 end
 
 local function BuildInnCache()
     if innCache then return innCache end
-    if not QuestieReady() then return nil end
+    if not innIds then return nil end
+    if not LoadZoneTables() then return nil end
 
-    local ok, QuestieDB = pcall(QuestieLoader.ImportModule, QuestieLoader, "QuestieDB")
-    local ok2, ZoneDB = pcall(QuestieLoader.ImportModule, QuestieLoader, "ZoneDB")
-    if not (ok and ok2 and QuestieDB and ZoneDB) then return nil end
-
-    local faction = UnitFactionGroup("player")
     local list = {}
-
-    for _, id in ipairs(Questie.db.char.townsfolk["Innkeeper"]) do
-        local friendly = QuestieDB.QueryNPCSingle(id, "friendlyToFaction")
-        if (not friendly) or friendly == "AH"
-            or (faction == "Alliance" and friendly == "A")
-            or (faction == "Horde" and friendly == "H") then
-
-            local name = QuestieDB.QueryNPCSingle(id, "name") or "Innkeeper"
-            local spawns = QuestieDB.QueryNPCSingle(id, "spawns")
-            if spawns then
-                for areaId, coordsList in pairs(spawns) do
-                    if not ZoneDB.IsDungeonZone(areaId) then
-                        local uiMapId = ZoneDB:GetUiMapIdByAreaId(areaId)
-                        if uiMapId then
-                            for _, c in ipairs(coordsList) do
-                                if c[1] and c[1] >= 0 and c[2] >= 0 then
-                                    local x, y = c[1] / 100, c[2] / 100
-                                    local continent, wpos = C_Map.GetWorldPosFromMapPos(uiMapId, CreateVector2D(x, y))
-                                    if continent and wpos then
-                                        local wx, wy = wpos:GetXY()
-                                        list[#list + 1] = {
-                                            name = name, uiMapId = uiMapId, x = x, y = y,
-                                            continent = continent, wx = wx, wy = wy,
-                                        }
-                                    end
-                                end
+    for _, id in ipairs(innIds) do
+        local name = lib.Npc.name(id) or "Innkeeper"
+        local spawns = lib.Npc.spawns(id)
+        if spawns then
+            for areaId, coordsList in pairs(spawns) do
+                local uiMapId = (not dungeonAreas[areaId]) and areaToUiMap[areaId]
+                if uiMapId and uiMapId > 0 then
+                    for _, c in ipairs(coordsList) do
+                        if c[1] and c[2] and c[1] >= 0 and c[2] >= 0 then
+                            local x, y = c[1] / 100, c[2] / 100
+                            local continent, wpos = C_Map.GetWorldPosFromMapPos(uiMapId, CreateVector2D(x, y))
+                            if continent and wpos then
+                                local wx, wy = wpos:GetXY()
+                                list[#list + 1] = {
+                                    name = name, uiMapId = uiMapId, x = x, y = y,
+                                    continent = continent, wx = wx, wy = wy,
+                                }
                             end
                         end
                     end
@@ -90,8 +159,12 @@ local function PlayerWorldPos()
 end
 
 local function FindNearestInn()
+    if not GetQDB() then return nil, "noqdb" end
     local inns = BuildInnCache()
-    if not inns then return nil, "noquestie" end
+    if not inns then
+        ScanInnkeepers()
+        return nil, scanning and "scanning" or "none"
+    end
     local pc, px, py = PlayerWorldPos()
     if not (pc and px and py) then return nil, "nopos" end
 
@@ -118,7 +191,8 @@ end
 local function InnSummary()
     local inn, dist = FindNearestInn()
     if not inn then
-        if dist == "noquestie" then return nil, "Install Questie to see the nearest inn." end
+        if dist == "noqdb" then return nil, "Enable QuestieDB to see the nearest inn." end
+        if dist == "scanning" then return nil, "Still loading the inn list, try again in a few seconds." end
         if dist == "nopos" then return nil, "Can't read your position here." end
         return nil, "No friendly inn found on this continent."
     end
@@ -240,9 +314,14 @@ f:SetScript("OnEvent", function(self, event, arg1)
         for k, v in pairs(defaults) do
             if db[k] == nil then db[k] = (type(v) == "table") and CopyTable(v) or v end
         end
+        self:RegisterEvent("PLAYER_ENTERING_WORLD")
         self:RegisterEvent("PLAYER_CAMPING")   -- /logout countdown started
         self:RegisterEvent("PLAYER_QUITING")   -- /quit countdown started
         self:RegisterEvent("LOGOUT_CANCEL")    -- countdown cancelled
+
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+        C_Timer.After(5, ScanInnkeepers) -- build the inn list in the background after login
 
     elseif event == "PLAYER_CAMPING" or event == "PLAYER_QUITING" then
         if not IsResting() then
