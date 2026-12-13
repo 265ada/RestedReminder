@@ -54,7 +54,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download this repo (green **Code** button, then **Download ZIP**) and unzip it
+1. Download the latest zip: [RestedReminder-v1.1.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.1.0.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -112,7 +112,7 @@ If an update changes the interface number and the addon shows up as "out of date
 
 Every previous release is kept in the [`versions`](versions) folder, so if an update breaks something you can roll back:
 
-1. Open `versions/<version>/RestedReminder` here on GitHub (or in the Download ZIP)
+1. Grab the zip for that version from the [`downloads`](downloads) folder (or open `versions/<version>/RestedReminder`)
 2. Copy that `RestedReminder` folder over the one in your AddOns folder
 3. `/reload`
 
