@@ -17,7 +17,7 @@ On its own, it never stops or delays your logout. You can:
 - **Click Dismiss** to close it
 - **Just ignore it** and let the logout finish like normal
 - **Cancel the logout** (click Cancel or move your character) and the popup closes by itself
-- **Click Waypoint** (when the nearest inn is shown) to pin the inn on your map and cancel the logout in one click
+- **Click Waypoint** (when the nearest inn is shown) to get directions to the inn and cancel the logout in one click
 
 If you're already in an inn or a capital city, you won't see anything, since you're resting there already.
 
@@ -31,9 +31,17 @@ If you have **QuestieDB** enabled, the popup also tells you where the closest fr
 - Only inns your faction can use are counted, and only ones on the continent you're on
 - Distance is a straight line ("as the crow flies"), so real travel is usually a bit longer because of roads, hills and walls
 - Time is worked out from your run speed (7 yards a second on foot). If you're moving faster right now (mounted, speed buff), it shows that time too
-- Click **Waypoint** to drop a map pin on the inn. It also cancels the logout and closes the logout timer for you, so you can start running there right away
+- Click **Waypoint** to get directions to the inn. It also cancels the logout and closes the logout timer for you, so you can start running there right away
 
 Without QuestieDB the popup still works, it just says to enable QuestieDB instead of showing the inn.
+
+### Directions with Polestar
+
+If you have **Polestar** installed, Waypoint hands the inn to Polestar instead of dropping a plain map pin. You get Polestar's arrow, its route lines on the map and its dotted ground trail, all leading to the inn, the same as when you Shift-click a spot on the map in Polestar.
+
+- When you reach a rested area (the inn, or a capital city on the way), Polestar's arrow goes back to your guide by itself
+- If you picked a different target in Polestar in the meantime, that one is left alone
+- Without Polestar (or if Polestar can't take the spot), you get the game's own map pin and on-screen marker like before
 
 The first time you log in (and after QuestieDB updates), the addon scans QuestieDB for innkeepers in the background, spread out so it doesn't lag. It takes a few seconds and the result is saved, so after that it's instant. If you log out during those first few seconds, the popup says the inn list is still loading.
 
@@ -51,13 +59,15 @@ To tell if you're resting, it uses `IsResting()`, the same check that puts the "
 
 When the popup shows, it also plays the raid warning sound so you notice it, even if you're tabbed out or looking somewhere else. You can turn the sound off (see the commands below).
 
+For directions, it calls Polestar's public navigation API (`Polestar.Nav.API.Navigate`) when Polestar is installed, and lets go of it (`Cancel`) once you're resting. Otherwise it uses the game's own user waypoint (`C_Map.SetUserWaypoint`).
+
 For the nearest inn, it reads QuestieDB's NPC data through its public API (`GetLibQuestieDB`), finds every innkeeper your faction can use, turns each innkeeper's map coordinates into world coordinates with `C_Map.GetWorldPosFromMapPos`, does the same for your position, and picks the closest one on your continent.
 
 It doesn't read any combat data, so the Midnight/Forever addon restrictions (secret values) don't affect it.
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.3.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.3.0.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.4.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.4.0.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -73,7 +83,7 @@ You can use `/rr` or `/restedreminder`.
 | Command | What it does |
 |---|---|
 | `/rr test` | Shows the popup right now so you can see what it looks like and move it |
-| `/rr inn` | Prints the nearest inn in chat and sets a waypoint on it (works any time, no logout needed) |
+| `/rr inn` | Prints the nearest inn in chat and sets a waypoint on it, through Polestar if you have it (works any time, no logout needed) |
 | `/rr sound` | Toggles the alert sound on or off (it's on by default) |
 | `/rr reset` | Puts the popup back in its default spot |
 | `/rr` | Lists the commands in chat |
@@ -98,6 +108,7 @@ Your sound setting and popup position are saved in `RestedReminderDB` under your
 
 - Built for **WoW Forever** (interface `16001`)
 - Works with UI skins. Skin addons like DaylightUI will restyle the popup to match the rest of your UI
+- Uses **Polestar** for directions when it's installed (its public `Polestar.Nav.API`), optional
 
 If an update changes the interface number and the addon shows up as "out of date", tick **Load out of date AddOns** on the AddOns screen, or change the `## Interface:` line in `RestedReminder.toc` to the new number. To get the current number, type this in game:
 
@@ -123,7 +134,8 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.3.0 (current) | Waypoint button now also cancels the logout and closes the logout timer so you can move right away |
+| 1.4.0 (current) | With Polestar installed, Waypoint gives you Polestar's arrow, route lines and dotted ground trail to the inn, and lets go once you're resting |
+| 1.3.0 | Waypoint button now also cancels the logout and closes the logout timer so you can move right away |
 | 1.2.0 | Works with just QuestieDB, no full Questie needed. Inn list is built in the background and cached |
 | 1.1.0 | Nearest inn distance, travel time and Waypoint button (uses Questie), `/rr inn` |
 | 1.0.0 | First release: logout reminder popup, `/rr test`, `/rr sound`, `/rr reset` |

@@ -2,8 +2,8 @@
 ## Title: Rested Reminder
 ## Notes: Pops up a reminder to log out at an inn when you start a logout timer outside a rested area.
 ## Author: Angelo
-## Version: 1.3.0
-## OptionalDeps: QuestieDB
+## Version: 1.4.0
+## OptionalDeps: QuestieDB, Polestar
 ## SavedVariables: RestedReminderDB
 
 Core.lua

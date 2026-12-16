@@ -213,17 +213,67 @@ local function InnSummary()
     return inn, line
 end
 
-local function SetInnWaypoint(inn)
-    if not inn then return end
+---------------------------------------------------------------------------
+-- Waypoint: Polestar's arrow, walking route and ground trail when Polestar is
+-- installed, otherwise the game's own map pin
+---------------------------------------------------------------------------
+local POLESTAR_OWNER = "RestedReminder"
+local polestarGuiding = false -- we pointed Polestar's arrow at an inn and haven't let go yet
+
+-- Polestar.Nav.API (version 1): Navigate(owner, uiMapID, x, y, title) points
+-- Polestar's arrow at the spot (x, y as 0-1 fractions, like C_Map), routed
+-- like any Polestar target: arrow, route lines and ground trail.
+-- Cancel(owner) lets go, and Polestar goes back to the guide.
+local function PolestarNav()
+    local P = _G.Polestar
+    local nav = type(P) == "table" and P.Nav
+    local api = type(nav) == "table" and nav.API
+    if type(api) == "table" and api.version == 1 and type(api.Navigate) == "function" then
+        return api
+    end
+end
+
+local function SetBlizzardWaypoint(inn)
     if C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(inn.uiMapId) then
-        Print("Can't place a waypoint on that map.")
-        return
+        return false
     end
     C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(inn.uiMapId, inn.x, inn.y))
     if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
         C_SuperTrack.SetSuperTrackedUserWaypoint(true)
     end
-    Print(("Waypoint set on %s."):format(inn.name))
+    return true
+end
+
+local function SetInnWaypoint(inn)
+    if not inn then return end
+
+    local api = PolestarNav()
+    if api then
+        local ok, set = pcall(api.Navigate, POLESTAR_OWNER, inn.uiMapId, inn.x, inn.y, inn.name)
+        if ok and set then
+            polestarGuiding = true
+            Print(("Polestar is guiding you to %s."):format(inn.name))
+            return
+        end
+    end
+
+    if SetBlizzardWaypoint(inn) then
+        Print(("Waypoint set on %s."):format(inn.name))
+    else
+        Print("Can't place a waypoint on that map.")
+    end
+end
+
+-- Once you're resting, Polestar's arrow goes back to your guide. Cancel only
+-- lets go while the inn is still Polestar's target, so a target you picked
+-- since then is left alone.
+local function ReleasePolestar()
+    if not polestarGuiding then return end
+    polestarGuiding = false
+    local api = PolestarNav()
+    if api and type(api.Cancel) == "function" then
+        pcall(api.Cancel, POLESTAR_OWNER)
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -335,6 +385,7 @@ f:SetScript("OnEvent", function(self, event, arg1)
         self:RegisterEvent("PLAYER_CAMPING")   -- /logout countdown started
         self:RegisterEvent("PLAYER_QUITING")   -- /quit countdown started
         self:RegisterEvent("LOGOUT_CANCEL")    -- countdown cancelled
+        self:RegisterEvent("PLAYER_UPDATE_RESTING") -- entered or left a rested area
 
     elseif event == "PLAYER_ENTERING_WORLD" then
         self:UnregisterEvent("PLAYER_ENTERING_WORLD")
@@ -349,6 +400,9 @@ f:SetScript("OnEvent", function(self, event, arg1)
     elseif event == "LOGOUT_CANCEL" then
         popup.logoutKind = nil
         popup:Hide()
+
+    elseif event == "PLAYER_UPDATE_RESTING" then
+        if IsResting() then ReleasePolestar() end
     end
 end)
 
