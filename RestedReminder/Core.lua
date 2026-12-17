@@ -2,7 +2,7 @@
 -- When the logout/quit countdown starts and you're NOT in a rested area,
 -- shows a reminder to log out at an inn, plus the nearest friendly inn's
 -- distance and travel time (uses QuestieDB's NPC data; full Questie not needed).
-local ADDON = ...
+local ADDON, ns = ...
 
 local defaults = { sound = true, point = { "TOP", "TOP", 0, -120 } }
 local db
@@ -426,7 +426,9 @@ SlashCmdList.RESTEDREMINDER = function(msg)
     elseif cmd == "reset" then
         db.point = CopyTable(defaults.point)
         Print("Popup position reset")
+    elseif cmd == "alts" then
+        ns.ToggleAlts()
     else
-        Print("/rr test  |  /rr inn (nearest inn + waypoint)  |  /rr sound  |  /rr reset")
+        Print("/rr test  |  /rr inn (nearest inn + waypoint)  |  /rr alts (rested on all characters)  |  /rr sound  |  /rr reset")
     end
 end

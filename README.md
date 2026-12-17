@@ -45,6 +45,28 @@ If you have **Polestar** installed, Waypoint hands the inn to Polestar instead o
 
 The first time you log in (and after QuestieDB updates), the addon scans QuestieDB for innkeepers in the background, spread out so it doesn't lag. It takes a few seconds and the result is saved, so after that it's instant. If you log out during those first few seconds, the popup says the inn list is still loading.
 
+### Rested XP on all your characters
+
+Every character saves its rested XP when you log in, gain XP, level up, step in or out of an inn, and log out. From that, the addon works out how much rested each alt has built up since, so you can check them all without logging in.
+
+There are three ways to see it:
+
+- **On your info bar.** Rested Reminder adds a data text called **Rested Reminder** that works with DaylightUI's info panel (or any LibDataBroker display). The bar shows the current character's rested %, and hovering shows every character on your realm, like the Gold tooltip does. Click opens the full list, right click opens the options page
+- **`/rr alts`** opens a window with every character: name, level, a rested bar, bubbles, when they'll be full, and whether they logged out in an inn. Hover a row for details. Shift + right click a row to remove an old character
+- **Options > AddOns > Rested Reminder** shows the same list
+
+How it's estimated, using the game's rested rules:
+
+| | Rested gained |
+|---|---|
+| Logged out in an inn or city | 1 bubble (5% of a level) every 8 hours |
+| Logged out anywhere else | a quarter of that, 1 bubble every 32 hours |
+| Max | 150% of a level (30 bubbles), then it stops |
+
+The character you're on always shows the game's real number. Alts are estimates from their last login, so log in on each one once to get them on the list. WoW doesn't run addons on the character select screen, so the list can only be shown once you're in game.
+
+To add it to DaylightUI's bar, open DaylightUI's info panel options, pick a data text slot and choose **Rested Reminder** from the list.
+
 ## How it works
 
 The addon listens for three game events:
@@ -67,7 +89,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.4.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.4.0.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.5.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.5.0.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -84,6 +106,7 @@ You can use `/rr` or `/restedreminder`.
 |---|---|
 | `/rr test` | Shows the popup right now so you can see what it looks like and move it |
 | `/rr inn` | Prints the nearest inn in chat and sets a waypoint on it, through Polestar if you have it (works any time, no logout needed) |
+| `/rr alts` | Opens the list of all your characters and how much rested XP each has |
 | `/rr sound` | Toggles the alert sound on or off (it's on by default) |
 | `/rr reset` | Puts the popup back in its default spot |
 | `/rr` | Lists the commands in chat |
@@ -134,7 +157,8 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.4.0 (current) | With Polestar installed, Waypoint gives you Polestar's arrow, route lines and dotted ground trail to the inn, and lets go once you're resting |
+| 1.5.0 (current) | Rested XP for all your characters: info bar data text with a per character tooltip, `/rr alts` window, and a page under Options > AddOns |
+| 1.4.0 | With Polestar installed, Waypoint gives you Polestar's arrow, route lines and dotted ground trail to the inn, and lets go once you're resting |
 | 1.3.0 | Waypoint button now also cancels the logout and closes the logout timer so you can move right away |
 | 1.2.0 | Works with just QuestieDB, no full Questie needed. Inn list is built in the background and cached |
 | 1.1.0 | Nearest inn distance, travel time and Waypoint button (uses Questie), `/rr inn` |

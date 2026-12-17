@@ -1,9 +1,14 @@
 ## Interface: 16001
 ## Title: Rested Reminder
-## Notes: Pops up a reminder to log out at an inn when you start a logout timer outside a rested area.
+## Notes: Reminds you to log out at an inn, points you to the nearest one, and tracks rested XP on all your characters.
 ## Author: Angelo
-## Version: 1.4.0
+## Version: 1.5.0
 ## OptionalDeps: QuestieDB, Polestar
 ## SavedVariables: RestedReminderDB
 
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+
 Core.lua
+Alts.lua
