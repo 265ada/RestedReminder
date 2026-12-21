@@ -58,6 +58,16 @@ How: Rested Reminder watches the game's map pin call (`C_Map.SetUserWaypoint`) a
 
 If you'd rather have Polestar follow *every* map pin (yours and any addon's), Polestar has its own option for that (follow the game's user waypoint) and you can turn this one off.
 
+### OneMoreQuest places go to Polestar too
+
+If you use **OneMoreQuest** and **Polestar**:
+
+- **Place links in the quest pages** (like "Feralas 62, 51" under an objective): left click one and, along with OneMoreQuest turning the map there, Polestar's arrow, route lines and ground trail point you to that exact spot, labelled with the quest's name
+- **"Set a waypoint"** in OneMoreQuest's tracker menu and its **keep a waypoint on the focused quest** setting use Polestar's arrow too. Rested Reminder adds Polestar as one of OneMoreQuest's waypoint arrows (it shows in OneMoreQuest's integrations list as "Polestar (via Rested Reminder)"), the same way OneMoreQuest plugs in TomTom
+- Turn it off or on with `/rr omq` (`/rr omq off`, `/rr omq on`)
+
+How: it registers through OneMoreQuest's public API (`OneMoreQuestAPI`) and, for the place links, reads the quest and spot from the link you clicked and checks it against OneMoreQuest's `GetQuestPlaces`. Nothing of OneMoreQuest is changed.
+
 ### Rested XP on all your characters
 
 Every character saves its rested XP when you log in, gain XP, level up, step in or out of an inn, and log out. From that, the addon works out how much rested each alt has built up since, so you can check them all without logging in.
@@ -102,7 +112,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.6.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.6.0.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.7.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.7.0.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -121,6 +131,7 @@ You can use `/rr` or `/restedreminder`.
 | `/rr inn` | Prints the nearest inn in chat and sets a waypoint on it, through Polestar if you have it (works any time, no logout needed) |
 | `/rr alts` | Opens the list of all your characters and how much rested XP each has |
 | `/rr glowey` | Turns passing Glowey's Recipes' map pins to Polestar on or off (`/rr glowey on`, `/rr glowey off`) |
+| `/rr omq` | Turns OneMoreQuest place links and waypoints going to Polestar on or off (`/rr omq on`, `/rr omq off`) |
 | `/rr sound` | Toggles the alert sound on or off (it's on by default) |
 | `/rr reset` | Puts the popup back in its default spot |
 | `/rr` | Lists the commands in chat |
@@ -171,7 +182,8 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.6.0 (current) | Glowey's Recipes map pins are handed to Polestar's arrow, route and ground trail (`/rr glowey` to toggle) |
+| 1.7.0 (current) | OneMoreQuest place links and waypoints go to Polestar's arrow, route and ground trail (`/rr omq` to toggle) |
+| 1.6.0 | Glowey's Recipes map pins are handed to Polestar's arrow, route and ground trail (`/rr glowey` to toggle) |
 | 1.5.0 | Rested XP for all your characters: info bar data text with a per character tooltip, `/rr alts` window, and a page under Options > AddOns |
 | 1.4.0 | With Polestar installed, Waypoint gives you Polestar's arrow, route lines and dotted ground trail to the inn, and lets go once you're resting |
 | 1.3.0 | Waypoint button now also cancels the logout and closes the logout timer so you can move right away |

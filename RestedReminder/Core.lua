@@ -430,7 +430,9 @@ SlashCmdList.RESTEDREMINDER = function(msg)
         ns.ToggleAlts()
     elseif cmd == "glowey" then
         ns.ToggleGlowey((msg or ""):lower():match("^%S+%s+(%S+)"))
+    elseif cmd == "omq" then
+        ns.ToggleOMQ((msg or ""):lower():match("^%S+%s+(%S+)"))
     else
-        Print("/rr test  |  /rr inn (nearest inn + waypoint)  |  /rr alts (rested on all characters)  |  /rr glowey (Glowey pins to Polestar)  |  /rr sound  |  /rr reset")
+        Print("/rr test  |  /rr inn (nearest inn + waypoint)  |  /rr alts (rested on all characters)  |  /rr glowey (Glowey pins to Polestar)  |  /rr omq (OneMoreQuest to Polestar)  |  /rr sound  |  /rr reset")
     end
 end
