@@ -45,6 +45,19 @@ If you have **Polestar** installed, Waypoint hands the inn to Polestar instead o
 
 The first time you log in (and after QuestieDB updates), the addon scans QuestieDB for innkeepers in the background, spread out so it doesn't lag. It takes a few seconds and the result is saved, so after that it's instant. If you log out during those first few seconds, the popup says the inn list is still loading.
 
+### Glowey's Recipes pins go to Polestar too
+
+If you use **Glowey's Recipes** and **Polestar**, any map pin Glowey's Recipes sets (clicking where to get a recipe, a trainer or a vendor) is also handed to Polestar, so you get Polestar's arrow, route lines and dotted ground trail to that spot, labelled with the name Glowey's Recipes gives it.
+
+- Only Glowey's Recipes' pins are passed on. Pins you place yourself on the world map, or other addons' pins, are left alone
+- Glowey's own pin stays on your map and minimap like normal
+- Clearing the pin (Glowey's **Clear Pin**, or right clicking it on the map) lets Polestar's arrow go back to your guide
+- Turn it off or on with `/rr glowey` (`/rr glowey off`, `/rr glowey on`)
+
+How: Rested Reminder watches the game's map pin call (`C_Map.SetUserWaypoint`) and only acts when the call comes from Glowey's Recipes' folder. It doesn't change or copy anything of Glowey's Recipes, and talks to Polestar only through its public `Polestar.Nav.API`.
+
+If you'd rather have Polestar follow *every* map pin (yours and any addon's), Polestar has its own option for that (follow the game's user waypoint) and you can turn this one off.
+
 ### Rested XP on all your characters
 
 Every character saves its rested XP when you log in, gain XP, level up, step in or out of an inn, and log out. From that, the addon works out how much rested each alt has built up since, so you can check them all without logging in.
@@ -89,7 +102,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.5.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.5.0.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.6.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.6.0.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -107,6 +120,7 @@ You can use `/rr` or `/restedreminder`.
 | `/rr test` | Shows the popup right now so you can see what it looks like and move it |
 | `/rr inn` | Prints the nearest inn in chat and sets a waypoint on it, through Polestar if you have it (works any time, no logout needed) |
 | `/rr alts` | Opens the list of all your characters and how much rested XP each has |
+| `/rr glowey` | Turns passing Glowey's Recipes' map pins to Polestar on or off (`/rr glowey on`, `/rr glowey off`) |
 | `/rr sound` | Toggles the alert sound on or off (it's on by default) |
 | `/rr reset` | Puts the popup back in its default spot |
 | `/rr` | Lists the commands in chat |
@@ -157,7 +171,8 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.5.0 (current) | Rested XP for all your characters: info bar data text with a per character tooltip, `/rr alts` window, and a page under Options > AddOns |
+| 1.6.0 (current) | Glowey's Recipes map pins are handed to Polestar's arrow, route and ground trail (`/rr glowey` to toggle) |
+| 1.5.0 | Rested XP for all your characters: info bar data text with a per character tooltip, `/rr alts` window, and a page under Options > AddOns |
 | 1.4.0 | With Polestar installed, Waypoint gives you Polestar's arrow, route lines and dotted ground trail to the inn, and lets go once you're resting |
 | 1.3.0 | Waypoint button now also cancels the logout and closes the logout timer so you can move right away |
 | 1.2.0 | Works with just QuestieDB, no full Questie needed. Inn list is built in the background and cached |

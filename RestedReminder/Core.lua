@@ -428,7 +428,9 @@ SlashCmdList.RESTEDREMINDER = function(msg)
         Print("Popup position reset")
     elseif cmd == "alts" then
         ns.ToggleAlts()
+    elseif cmd == "glowey" then
+        ns.ToggleGlowey((msg or ""):lower():match("^%S+%s+(%S+)"))
     else
-        Print("/rr test  |  /rr inn (nearest inn + waypoint)  |  /rr alts (rested on all characters)  |  /rr sound  |  /rr reset")
+        Print("/rr test  |  /rr inn (nearest inn + waypoint)  |  /rr alts (rested on all characters)  |  /rr glowey (Glowey pins to Polestar)  |  /rr sound  |  /rr reset")
     end
 end
