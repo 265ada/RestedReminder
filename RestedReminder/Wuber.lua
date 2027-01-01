@@ -14,7 +14,7 @@ local TICK = 5            -- seconds between checks
 local CACHE = 20          -- seconds a driver's leg estimate is kept
 local MAX_DRIVERS = 12    -- most drivers estimated per check
 local SUMMON_GUESS = 45   -- a summon's wait when the driver sends no average (usually 30s to a minute)
-local QUEUE_EACH = 45     -- extra wait per rider ahead in the queue (busy: 1-2 min)
+local QUEUE_EACH = 30     -- extra wait per rider ahead in the queue
 
 local panel, rows = nil, {}
 local hiddenFor           -- target key the player closed the box for
