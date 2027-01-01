@@ -244,11 +244,65 @@ local function Compute()
     best = { route = route, key = key, title = t.title, options = out }
     if told ~= key then
         told = key
-        local o = out[1]
-        Print(("Shortcut: Wuber to %s gets you there in %s instead of %s (saves %s) for %s. %s."):format(
-            o.dest, Clock(o.total), Clock(route), Clock(o.saves), Coins(o.price), "|c" .. o.safeColor .. o.safe .. "|r at your level"))
-        if DB().sound ~= false then pcall(PlaySound, (SOUNDKIT and SOUNDKIT.UI_MAP_WAYPOINT_SUPER_TRACK_ON) or 170270, "Master") end
+        ns.WuberToast(out[1])
     end
+end
+
+---------------------------------------------------------------------------
+-- The toast: a short heads-up when a shortcut first shows up for a destination
+---------------------------------------------------------------------------
+local toast
+local TOAST_SECS = 8
+
+local function BuildToast()
+    toast = CreateFrame("Button", "RestedReminderShortcutToast", UIParent, "BackdropTemplate")
+    toast:SetSize(340, 58)
+    toast:SetPoint("TOP", UIParent, "TOP", 0, -140)
+    toast:SetFrameStrata("HIGH")
+    toast:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    toast:SetBackdropColor(0.05, 0.06, 0.1, 0.92)
+    toast:SetBackdropBorderColor(0.58, 0.51, 0.79, 1)
+    toast.icon = toast:CreateTexture(nil, "ARTWORK")
+    toast.icon:SetSize(36, 36)
+    toast.icon:SetPoint("LEFT", 10, 0)
+    toast.icon:SetTexture(136223) -- ritual of summoning
+    toast.title = toast:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    toast.title:SetPoint("TOPLEFT", toast.icon, "TOPRIGHT", 10, -1)
+    toast.title:SetPoint("RIGHT", -10, 0)
+    toast.title:SetJustifyH("LEFT")
+    toast.line = toast:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    toast.line:SetPoint("TOPLEFT", toast.title, "BOTTOMLEFT", 0, -4)
+    toast.line:SetPoint("RIGHT", -10, 0)
+    toast.line:SetJustifyH("LEFT")
+    toast:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    toast:SetScript("OnClick", function(self, button)
+        if button == "LeftButton" and self.dest then
+            local fn = SlashCmdList and SlashCmdList.WUBER
+            if type(fn) == "function" then fn(self.dest) end
+        end
+        self:Hide()
+    end)
+    toast:SetScript("OnEnter", function(self) self.hold = true; self:SetAlpha(1) end)
+    toast:SetScript("OnLeave", function(self) self.hold = false; self.left = 2 end)
+    toast:SetScript("OnUpdate", function(self, el)
+        if self.hold then return end
+        self.left = (self.left or 0) - el
+        if self.left <= 0 then self:Hide() elseif self.left < 1 then self:SetAlpha(self.left) end
+    end)
+    toast:Hide()
+end
+
+function ns.WuberToast(o)
+    if not o then return end
+    if not toast then BuildToast() end
+    toast.dest = o.dest
+    toast.title:SetText(("|cff9482c9Shortcut:|r Wuber to %s  |cff33ff33saves %s|r"):format(o.dest, Clock(o.saves)))
+    toast.line:SetText(("%s instead of %s  ·  %s  ·  |c%s%s|r at your level\n|cff888888Click to open in Wuber, right click to dismiss|r")
+        :format(Clock(o.total), Clock(o.route), Coins(o.price), o.safeColor, o.safe))
+    toast.left, toast.hold = TOAST_SECS, false
+    toast:SetAlpha(1)
+    toast:Show()
+    if DB().sound ~= false then pcall(PlaySound, (SOUNDKIT and SOUNDKIT.UI_MAP_WAYPOINT_SUPER_TRACK_ON) or 170270, "Master") end
 end
 
 ---------------------------------------------------------------------------
@@ -447,6 +501,7 @@ function ns.ToggleWuber(arg)
               safeWhy = "zone is 40-50, a bit above you", danger = 1, queue = 1, avg = 45, target = "Sample quest" } } }
         testUntil = GetTime() + 20
         Render()
+        ns.WuberToast(best.options[1])
         return
     else
         db.wuber = not db.wuber

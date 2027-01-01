@@ -77,7 +77,7 @@ If you use **Polestar** and **Wuber**:
   - **Polestar route:** how long the normal way takes
   - **Wuber to <place>:** how long the summon way takes, what it costs, and how much time it saves (up to two places)
 - Each Wuber line also says if the place you land is **Safe**, **OK**, **Risky** or **Dangerous** at your level (from the zone's level range)
-- The first time a good shortcut shows up for a destination you get a chat line and a sound, so you hear about it even if you aren't looking at the arrow
+- The first time a good shortcut shows up for a destination, a toast pops up at the top of the screen with a sound: where, time saved, cost and how safe it is. Click it to open the place in Wuber, right click to dismiss, hover to keep it up
 - Hover a Wuber line for the full breakdown: Polestar route vs the Wuber way and the time saved, the Warlock's wait, your place in their queue, the summon and loading screen, **the walk from the summon spot to your Polestar destination**, the cost and cost per minute saved, where you land and why it's safe or not, and a warning if the Warlock says it's dangerous there right now
 - Click a Wuber line and Wuber opens on that place, where you book the ride like normal
 - It only shows when it saves at least 3 minutes. Change that with `/rr wuber 5` (minutes)
@@ -210,7 +210,7 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.9.0 (current) | Wuber shortcut: safe at your level rating, full hover breakdown (walk time after the summon, cost per minute saved, danger warning), chat line and sound when a shortcut shows up |
+| 1.9.0 (current) | Wuber shortcut: safe at your level rating, full hover breakdown (walk time after the summon, cost per minute saved, danger warning), toast with a sound when a shortcut shows up |
 | 1.8.3 | Stricter Wuber shortcut: only shows rides that clearly save time (closer summon spot, real Polestar route from it, 30s added for the summon, must save a quarter of the trip) |
 | 1.8.2 | Each rider ahead in a Wuber queue adds 30 seconds (was 45) |
 | 1.8.1 | Summon wait guess is 45 seconds (was 2 minutes), and 45 seconds per rider ahead in the queue (was a minute) |
