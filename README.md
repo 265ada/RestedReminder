@@ -68,6 +68,19 @@ If you use **OneMoreQuest** and **Polestar**:
 
 How: it registers through OneMoreQuest's public API (`OneMoreQuestAPI`) and, for the place links, reads the quest and spot from the link you clicked and checks it against OneMoreQuest's `GetQuestPlaces`. Nothing of OneMoreQuest is changed.
 
+### RestedXP guides with Polestar's navigation
+
+If you use **RestedXP** and **Polestar**:
+
+- RestedXP decides what to do next, Polestar gets you there. Each time RestedXP's arrow moves to a new spot (a new step, the next objective, the next NPC), that spot goes to Polestar's arrow, route lines and ground trail, labelled with the step
+- Polestar plans the trip, so long runs use flight paths, boats and the best path instead of a straight line
+- RestedXP's guide window, step list and checkoffs keep working like normal
+- When you're dead it leaves Polestar alone (RestedXP points at your corpse or a spirit healer), then picks back up when you're alive again
+- Tips: turn off RestedXP's own arrow in its settings so you only see Polestar's, and don't run a Polestar guide at the same time or the two will swap the arrow back and forth
+- `/rr rxp` (or `on` / `off`) turns it on or off, `/rr rxp now` sends the current step again
+
+How: it hooks RestedXP's own map and arrow updates (the same ones WaypointUI uses) and reads the spot off RestedXP's arrow. No guide text is copied, only the live step's spot and its title. Nothing of RestedXP is changed.
+
 ### Wuber shortcut on long trips
 
 If you use **Polestar** and **Wuber**:
@@ -139,7 +152,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.9.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.9.0.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.10.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.10.0.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -159,6 +172,7 @@ You can use `/rr` or `/restedreminder`.
 | `/rr alts` | Opens the list of all your characters and how much rested XP each has |
 | `/rr glowey` | Turns passing Glowey's Recipes' map pins to Polestar on or off (`/rr glowey on`, `/rr glowey off`) |
 | `/rr omq` | Turns OneMoreQuest place links and waypoints going to Polestar on or off (`/rr omq on`, `/rr omq off`) |
+| `/rr rxp` | Turns RestedXP steps going to Polestar on or off (`on`, `off`), `/rr rxp now` sends the current step again |
 | `/rr wuber` | Turns the Wuber shortcut box on or off (`on`, `off`), `/rr wuber 5` sets the minimum time saved in minutes, `/rr wuber test` shows a sample, `/rr wuber reset` moves it back under the arrow |
 | `/rr sound` | Toggles the alert sound on or off (it's on by default) |
 | `/rr reset` | Puts the popup back in its default spot |
@@ -210,7 +224,8 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.9.0 (current) | Wuber shortcut: safe at your level rating, full hover breakdown (walk time after the summon, cost per minute saved, danger warning), toast with a sound when a shortcut shows up |
+| 1.10.0 (current) | RestedXP guide steps go to Polestar's arrow, route lines and ground trail (`/rr rxp`) |
+| 1.9.0 | Wuber shortcut: safe at your level rating, full hover breakdown (walk time after the summon, cost per minute saved, danger warning), toast with a sound when a shortcut shows up |
 | 1.8.3 | Stricter Wuber shortcut: only shows rides that clearly save time (closer summon spot, real Polestar route from it, 30s added for the summon, must save a quarter of the trip) |
 | 1.8.2 | Each rider ahead in a Wuber queue adds 30 seconds (was 45) |
 | 1.8.1 | Summon wait guess is 45 seconds (was 2 minutes), and 45 seconds per rider ahead in the queue (was a minute) |

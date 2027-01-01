@@ -434,7 +434,9 @@ SlashCmdList.RESTEDREMINDER = function(msg)
         ns.ToggleOMQ((msg or ""):lower():match("^%S+%s+(%S+)"))
     elseif cmd == "wuber" then
         ns.ToggleWuber((msg or ""):lower():match("^%S+%s+(%S+)"))
+    elseif cmd == "rxp" then
+        ns.ToggleRXP((msg or ""):lower():match("^%S+%s+(%S+)"))
     else
-        Print("/rr test  |  /rr inn (nearest inn + waypoint)  |  /rr alts (rested on all characters)  |  /rr glowey (Glowey pins to Polestar)  |  /rr omq (OneMoreQuest to Polestar)  |  /rr wuber (Wuber shortcut on long trips)  |  /rr sound  |  /rr reset")
+        Print("/rr test  |  /rr inn (nearest inn + waypoint)  |  /rr alts (rested on all characters)  |  /rr glowey (Glowey pins to Polestar)  |  /rr omq (OneMoreQuest to Polestar)  |  /rr wuber (Wuber shortcut on long trips)  |  /rr rxp (RestedXP steps to Polestar)  |  /rr sound  |  /rr reset")
     end
 end
