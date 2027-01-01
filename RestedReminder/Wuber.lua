@@ -28,6 +28,8 @@ local best                -- current suggestion list
 local testUntil = 0       -- /rr wuber test keeps its sample up this long
 local told                -- target key the chat heads-up was already given for
 local shownKey, shownAt   -- the destination the box is up for, and since when
+local collapsedFor        -- destination whose box has shrunk to the small Wuber icon
+local mini                -- that icon
 
 local function Print(msg) print("|cff66ccffRested Reminder|r: " .. msg) end
 
@@ -345,14 +347,15 @@ local function OpenInWuber(dest)
     end
 end
 
-local function Place()
-    panel:ClearAllPoints()
+local function Place(f)
+    f = f or panel
+    f:ClearAllPoints()
     local arrow = _G.PolestarNavArrow
     if arrow and arrow:IsShown() and not DB().wuberPoint then
-        panel:SetPoint("TOP", arrow, "BOTTOM", 0, -6)
+        f:SetPoint("TOP", arrow, "BOTTOM", 0, -6)
     else
         local p = DB().wuberPoint or { "CENTER", "UIParent", "CENTER", 0, -180 }
-        panel:SetPoint(p[1], UIParent, p[3], p[4], p[5])
+        f:SetPoint(p[1], UIParent, p[3], p[4], p[5])
     end
 end
 
@@ -428,17 +431,18 @@ local function Build()
         local a, _, r, x, y = self:GetPoint()
         DB().wuberPoint = { a, "UIParent", r, x, y }
     end)
-    -- fades out after a while (hovering holds it), then stays hidden until a new destination
+    -- after a while (hovering holds it) it shrinks to a small Wuber icon in its place;
+    -- click the icon to bring the box back. A new destination shows the full box again.
     panel:SetScript("OnUpdate", function(self)
         local fade = DB().wuberFade or 0
         if fade <= 0 or not shownAt then self:SetAlpha(1) return end
         if self:IsMouseOver() then shownAt = GetTime() - math.min(GetTime() - shownAt, fade - 3); self:SetAlpha(1) return end
         local left = fade - (GetTime() - shownAt)
         if left <= 0 then
-            hiddenFor = shownKey
-            testUntil = 0
+            collapsedFor = shownKey
             self:Hide()
             self:SetAlpha(1)
+            ns.WuberMini()
         elseif left < 1 then
             self:SetAlpha(left)
         else
@@ -458,7 +462,9 @@ local function Build()
     close:SetScript("OnClick", function()
         testUntil = 0
         hiddenFor = best and best.key
+        collapsedFor = nil
         panel:Hide()
+        if mini then mini:Hide() end
     end)
 
     for i = 1, 3 do MakeRow(i) end
@@ -469,12 +475,93 @@ local function Build()
     panel.hint:SetText("Click a Wuber line to open it  |  Shift-drag to move  |  Hover to keep it up")
 end
 
+---------------------------------------------------------------------------
+-- The small icon the box shrinks to
+---------------------------------------------------------------------------
+local function BuildMini()
+    mini = CreateFrame("Button", "RestedReminderShortcutMini", UIParent, "BackdropTemplate")
+    mini:SetSize(44, 44)
+    mini:SetFrameStrata("MEDIUM")
+    mini:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 2 })
+    mini:SetBackdropColor(0.05, 0.06, 0.1, 0.9)
+    mini:SetBackdropBorderColor(0.58, 0.51, 0.79, 1)
+    mini.icon = mini:CreateTexture(nil, "ARTWORK")
+    mini.icon:SetPoint("TOPLEFT", 4, -4)
+    mini.icon:SetPoint("BOTTOMRIGHT", -4, 4)
+    mini.icon:SetTexture("Interface\\AddOns\\Wuber\\Media\\icon")
+    if not mini.icon:GetTexture() then mini.icon:SetTexture(136223) end
+    mini.saves = mini:CreateFontString(nil, "OVERLAY")
+    Font(mini.saves, 13, "OUTLINE")
+    mini.saves:SetTextColor(0.2, 1, 0.2)
+    mini.saves:SetPoint("TOP", mini, "BOTTOM", 0, -2)
+    mini:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    mini:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    mini:SetMovable(true)
+    mini:RegisterForDrag("LeftButton")
+    mini:SetScript("OnDragStart", function(self) if IsShiftKeyDown() then self:StartMoving() end end)
+    mini:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        local a, _, r, x, y = self:GetPoint()
+        DB().wuberPoint = { a, "UIParent", r, x, y }
+    end)
+    mini:SetScript("OnClick", function(self, button)
+        GameTooltip:Hide()
+        if button == "RightButton" then
+            hiddenFor = collapsedFor
+            collapsedFor = nil
+            testUntil = 0
+            self:Hide()
+            return
+        end
+        collapsedFor = nil
+        shownAt = GetTime()
+        self:Hide()
+        ns.WuberRender()
+    end)
+    mini:SetScript("OnEnter", function(self)
+        if not best then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("|cff9482c9Wuber shortcut|r")
+        GameTooltip:AddDoubleLine("Polestar route", Clock(best.route), 1, 1, 1, 1, 1, 1)
+        for _, o in ipairs(best.options) do
+            GameTooltip:AddDoubleLine(("Wuber to %s"):format(o.dest),
+                ("%s  %s  |cff33ff33-%s|r  |c%s%s|r"):format(Clock(o.total), Coins(o.price), Clock(o.saves), o.safeColor, o.safe),
+                1, 1, 1, 1, 1, 1)
+        end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("Click to open the shortcut box", 0.6, 0.8, 1)
+        GameTooltip:AddLine("Right click to dismiss it for this trip", 0.6, 0.6, 0.6)
+        GameTooltip:Show()
+    end)
+    mini:SetScript("OnLeave", GameTooltip_Hide)
+    mini:Hide()
+end
+
+function ns.WuberMini()
+    if not best then
+        if mini then mini:Hide() end
+        return
+    end
+    if not mini then BuildMini() end
+    local o = best.options[1]
+    mini.saves:SetText(o and ("-" .. Clock(o.saves):gsub(" %d+s$", "")) or "")
+    Place(mini)
+    mini:Show()
+end
+
 local function Render()
     if not best then
         if panel then panel:Hide() end
+        if mini then mini:Hide() end
         return
     end
     if not panel then Build() end
+    if best.key == collapsedFor then
+        panel:Hide()
+        ns.WuberMini()
+        return
+    end
+    if mini then mini:Hide() end
     if best.key ~= shownKey then shownKey, shownAt = best.key, GetTime() end
     local r1 = rows[1]
     r1.dest, r1.info = nil, nil
@@ -501,6 +588,8 @@ local function Render()
     panel:Show()
 end
 
+function ns.WuberRender() Render() end
+
 local function Tick()
     if GetTime() < testUntil then return end
     local ok = pcall(Compute)
@@ -525,6 +614,7 @@ f:SetScript("OnEvent", function(_, event)
     if nav and type(nav.Follow) == "function" then
         pcall(nav.Follow, OWNER, function()
             hiddenFor = nil
+            collapsedFor = nil
             wipe(legCache)
             C_Timer.After(0.5, Tick)
         end)
@@ -554,6 +644,7 @@ function ns.ToggleWuber(arg)
         Print("Shortcut box goes back under Polestar's arrow.")
     elseif arg == "test" then
         hiddenFor = nil
+        collapsedFor = nil
         best = { route = 1260, key = "test", options = {
             { name = "Testlock", dest = "Booty Bay", price = 1500, total = 330, saves = 930, wait = 75, leg = 255,
               route = 1260, zone = "Stranglethorn Vale", safe = "OK", safeColor = "ffffff33",
@@ -561,7 +652,7 @@ function ns.ToggleWuber(arg)
             { name = "Otherlock", dest = "Gadgetzan", price = 800, total = 510, saves = 750, wait = 105, leg = 405,
               route = 1260, zone = "Tanaris", safe = "Risky", safeColor = "ffff9933",
               safeWhy = "zone is 40-50, a bit above you", danger = 1, queue = 1, avg = 45, target = "Sample quest" } } }
-        testUntil = GetTime() + 30
+        testUntil = GetTime() + 60
         shownKey = nil
         Render()
         ns.WuberToast(best.options[1])
