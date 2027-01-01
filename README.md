@@ -152,7 +152,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.10.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.10.0.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.10.1.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.10.1.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -224,7 +224,8 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.10.0 (current) | RestedXP guide steps go to Polestar's arrow, route lines and ground trail (`/rr rxp`) |
+| 1.10.1 (current) | Bigger, easier to read text on the Wuber shortcut toast and box, and both size themselves to fit the text |
+| 1.10.0 | RestedXP guide steps go to Polestar's arrow, route lines and ground trail (`/rr rxp`) |
 | 1.9.0 | Wuber shortcut: safe at your level rating, full hover breakdown (walk time after the summon, cost per minute saved, danger warning), toast with a sound when a shortcut shows up |
 | 1.8.3 | Stricter Wuber shortcut: only shows rides that clearly save time (closer summon spot, real Polestar route from it, 30s added for the summon, must save a quarter of the trip) |
 | 1.8.2 | Each rider ahead in a Wuber queue adds 30 seconds (was 45) |

@@ -254,26 +254,46 @@ end
 local toast
 local TOAST_SECS = 8
 
+-- Bigger, easy to read text (about 35-40% over the game's small font).
+local function Font(fs, size, flags)
+    local file = (GameFontNormal and GameFontNormal:GetFont()) or STANDARD_TEXT_FONT
+    fs:SetFont(file, size, flags or "")
+    fs:SetShadowOffset(1, -1)
+    fs:SetShadowColor(0, 0, 0, 1)
+    fs:SetWordWrap(false)
+end
+
+local function Width(fs)
+    return fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth() or fs:GetStringWidth()
+end
+
 local function BuildToast()
     toast = CreateFrame("Button", "RestedReminderShortcutToast", UIParent, "BackdropTemplate")
-    toast:SetSize(340, 58)
+    toast:SetSize(420, 96)
     toast:SetPoint("TOP", UIParent, "TOP", 0, -140)
     toast:SetFrameStrata("HIGH")
-    toast:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-    toast:SetBackdropColor(0.05, 0.06, 0.1, 0.92)
+    toast:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 2 })
+    toast:SetBackdropColor(0.05, 0.06, 0.1, 0.94)
     toast:SetBackdropBorderColor(0.58, 0.51, 0.79, 1)
     toast.icon = toast:CreateTexture(nil, "ARTWORK")
-    toast.icon:SetSize(36, 36)
-    toast.icon:SetPoint("LEFT", 10, 0)
+    toast.icon:SetSize(48, 48)
+    toast.icon:SetPoint("LEFT", 16, 0)
     toast.icon:SetTexture(136223) -- ritual of summoning
-    toast.title = toast:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    toast.title:SetPoint("TOPLEFT", toast.icon, "TOPRIGHT", 10, -1)
-    toast.title:SetPoint("RIGHT", -10, 0)
+    toast.title = toast:CreateFontString(nil, "OVERLAY")
+    Font(toast.title, 17)
+    toast.title:SetTextColor(1, 0.82, 0)
+    toast.title:SetPoint("TOPLEFT", toast.icon, "TOPRIGHT", 14, 2)
     toast.title:SetJustifyH("LEFT")
-    toast.line = toast:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    toast.line:SetPoint("TOPLEFT", toast.title, "BOTTOMLEFT", 0, -4)
-    toast.line:SetPoint("RIGHT", -10, 0)
+    toast.line = toast:CreateFontString(nil, "OVERLAY")
+    Font(toast.line, 15)
+    toast.line:SetPoint("TOPLEFT", toast.title, "BOTTOMLEFT", 0, -7)
     toast.line:SetJustifyH("LEFT")
+    toast.hint = toast:CreateFontString(nil, "OVERLAY")
+    Font(toast.hint, 13)
+    toast.hint:SetTextColor(0.6, 0.6, 0.6)
+    toast.hint:SetPoint("TOPLEFT", toast.line, "BOTTOMLEFT", 0, -7)
+    toast.hint:SetJustifyH("LEFT")
+    toast.hint:SetText("Click to open in Wuber  ·  right click to dismiss")
     toast:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     toast:SetScript("OnClick", function(self, button)
         if button == "LeftButton" and self.dest then
@@ -297,8 +317,14 @@ function ns.WuberToast(o)
     if not toast then BuildToast() end
     toast.dest = o.dest
     toast.title:SetText(("|cff9482c9Shortcut:|r Wuber to %s  |cff33ff33saves %s|r"):format(o.dest, Clock(o.saves)))
-    toast.line:SetText(("%s instead of %s  ·  %s  ·  |c%s%s|r at your level\n|cff888888Click to open in Wuber, right click to dismiss|r")
+    toast.line:SetText(("%s instead of %s  ·  %s  ·  |c%s%s|r at your level")
         :format(Clock(o.total), Clock(o.route), Coins(o.price), o.safeColor, o.safe))
+    -- fit the box to the text
+    local textW = math.max(Width(toast.title), Width(toast.line), Width(toast.hint))
+    local textH = toast.title:GetStringHeight() + toast.line:GetStringHeight() + toast.hint:GetStringHeight() + 14
+    toast:SetSize(math.max(380, 16 + 48 + 14 + textW + 22), math.max(48 + 32, textH + 28))
+    toast.title:ClearAllPoints()
+    toast.title:SetPoint("TOPLEFT", toast, "TOPLEFT", 16 + 48 + 14, -(toast:GetHeight() - textH) / 2)
     toast.left, toast.hold = TOAST_SECS, false
     toast:SetAlpha(1)
     toast:Show()
@@ -330,11 +356,13 @@ end
 
 local function MakeRow(i)
     local b = CreateFrame("Button", nil, panel)
-    b:SetHeight(18)
-    b:SetPoint("TOPLEFT", 10, -26 - (i - 1) * 20)
-    b:SetPoint("RIGHT", -10, 0)
-    b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    b.text:SetAllPoints()
+    b:SetHeight(24)
+    b:SetPoint("TOPLEFT", 12, -34 - (i - 1) * 26)
+    b:SetPoint("RIGHT", -12, 0)
+    b.text = b:CreateFontString(nil, "OVERLAY")
+    Font(b.text, 15)
+    b.text:SetTextColor(1, 1, 1)
+    b.text:SetPoint("LEFT", 4, 0)
     b.text:SetJustifyH("LEFT")
     b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     b:SetScript("OnClick", function(self)
@@ -400,12 +428,13 @@ local function Build()
     end)
     panel:Hide()
 
-    panel.title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    panel.title:SetPoint("TOPLEFT", 10, -8)
+    panel.title = panel:CreateFontString(nil, "OVERLAY")
+    Font(panel.title, 16)
+    panel.title:SetPoint("TOPLEFT", 14, -10)
     panel.title:SetText("|cff66ccffShortcut|r")
 
     local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
-    close:SetSize(20, 20)
+    close:SetSize(26, 26)
     close:SetPoint("TOPRIGHT", -2, -2)
     close:SetScript("OnClick", function()
         testUntil = 0
@@ -414,8 +443,10 @@ local function Build()
     end)
 
     for i = 1, 3 do MakeRow(i) end
-    panel.hint = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    panel.hint:SetPoint("BOTTOMLEFT", 10, 6)
+    panel.hint = panel:CreateFontString(nil, "OVERLAY")
+    Font(panel.hint, 13)
+    panel.hint:SetTextColor(0.6, 0.6, 0.6)
+    panel.hint:SetPoint("BOTTOMLEFT", 14, 9)
     panel.hint:SetText("Click a Wuber line to open it  |  Shift-drag to move")
 end
 
@@ -443,7 +474,9 @@ local function Render()
             r:Hide()
         end
     end
-    panel:SetHeight(26 + n * 20 + 20)
+    local w = Width(panel.hint)
+    for i = 1, n do w = math.max(w, Width(rows[i].text) + 8) end
+    panel:SetSize(math.max(360, w + 28), 34 + n * 26 + 32)
     Place()
     panel:Show()
 end
