@@ -13,8 +13,8 @@ local OWNER = "RestedReminder:Wuber"
 local TICK = 5            -- seconds between checks
 local CACHE = 20          -- seconds a driver's leg estimate is kept
 local MAX_DRIVERS = 12    -- most drivers estimated per check
-local SUMMON_GUESS = 120  -- a summon's wait when the driver sends no average
-local QUEUE_EACH = 60     -- extra wait per rider ahead in the queue
+local SUMMON_GUESS = 45   -- a summon's wait when the driver sends no average (usually 30s to a minute)
+local QUEUE_EACH = 45     -- extra wait per rider ahead in the queue (busy: 1-2 min)
 
 local panel, rows = nil, {}
 local hiddenFor           -- target key the player closed the box for
@@ -302,8 +302,8 @@ function ns.ToggleWuber(arg)
     elseif arg == "test" then
         hiddenFor = nil
         best = { route = 1260, key = "test", options = {
-            { name = "Testlock", dest = "Booty Bay", price = 1500, total = 330, saves = 930, wait = 120 },
-            { name = "Otherlock", dest = "Gadgetzan", price = 800, total = 510, saves = 750, wait = 150 } } }
+            { name = "Testlock", dest = "Booty Bay", price = 1500, total = 330, saves = 930, wait = 45 },
+            { name = "Otherlock", dest = "Gadgetzan", price = 800, total = 510, saves = 750, wait = 90 } } }
         testUntil = GetTime() + 20
         Render()
         return

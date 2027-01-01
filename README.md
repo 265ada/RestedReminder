@@ -81,7 +81,7 @@ If you use **Polestar** and **Wuber**:
 - Hidden in combat, in dungeons and on flights. The X hides it until Polestar picks a new target. Shift drag to move it, `/rr wuber reset` to put it back under the arrow
 - `/rr wuber test` shows a sample box, `/rr wuber` (or `on` / `off`) turns it on or off
 
-Times are estimates: Polestar's own travel time for each part, plus the Warlock's average summon time (2 minutes if they don't share one) and a minute for each rider ahead of you in their queue.
+Times are estimates: Polestar's own travel time for each part, plus the Warlock's average summon time (45 seconds if they don't share one) and 45 seconds for each rider ahead of you in their queue.
 
 How: it reads Polestar's public API (`Polestar.Nav.API`: Target, Estimate, Follow) and Wuber's public `WuberAPI.Drivers()`. Opening the place uses Wuber's own `/wuber <place>`. Nothing of either addon is changed, and a ride always needs your own click in Wuber.
 
@@ -129,7 +129,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.8.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.8.0.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.8.1.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.8.1.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -200,7 +200,8 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.8.0 (current) | On long Polestar trips, a box under the arrow compares the route with a Wuber summon: time, price and time saved, click to open it in Wuber (`/rr wuber`) |
+| 1.8.1 (current) | Summon wait guess is 45 seconds (was 2 minutes), and 45 seconds per rider ahead in the queue (was a minute) |
+| 1.8.0 | On long Polestar trips, a box under the arrow compares the route with a Wuber summon: time, price and time saved, click to open it in Wuber (`/rr wuber`) |
 | 1.7.0 | OneMoreQuest place links and waypoints go to Polestar's arrow, route and ground trail (`/rr omq` to toggle) |
 | 1.6.0 | Glowey's Recipes map pins are handed to Polestar's arrow, route and ground trail (`/rr glowey` to toggle) |
 | 1.5.0 | Rested XP for all your characters: info bar data text with a per character tooltip, `/rr alts` window, and a page under Options > AddOns |
