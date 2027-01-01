@@ -81,7 +81,14 @@ If you use **Polestar** and **Wuber**:
 - Hidden in combat, in dungeons and on flights. The X hides it until Polestar picks a new target. Shift drag to move it, `/rr wuber reset` to put it back under the arrow
 - `/rr wuber test` shows a sample box, `/rr wuber` (or `on` / `off`) turns it on or off
 
-Times are estimates: Polestar's own travel time for each part, plus the Warlock's average summon time (45 seconds if they don't share one) and 30 seconds for each rider ahead of you in their queue.
+Times are estimates: Polestar's own travel time for each part, plus the Warlock's average summon time (45 seconds if they don't share one), 30 seconds for each rider ahead of you in their queue, and 30 seconds for the summon itself (accepting, loading screen, getting moving).
+
+It stays quiet unless the ride clearly pays off. A Warlock is skipped when:
+
+- the summon spot isn't a lot closer to where Polestar is sending you (at most 75% of your own distance)
+- you're already on the target's continent and the summon spot is on another one
+- Polestar couldn't plan a real route from the summon spot (it fell back to a straight line guess), or the numbers don't add up
+- the ride doesn't save both your minimum (3 minutes by default) and at least a quarter of the route time
 
 How: it reads Polestar's public API (`Polestar.Nav.API`: Target, Estimate, Follow) and Wuber's public `WuberAPI.Drivers()`. Opening the place uses Wuber's own `/wuber <place>`. Nothing of either addon is changed, and a ride always needs your own click in Wuber.
 
@@ -129,7 +136,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.8.2.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.8.2.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.8.3.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.8.3.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -200,7 +207,8 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.8.2 (current) | Each rider ahead in a Wuber queue adds 30 seconds (was 45) |
+| 1.8.3 (current) | Stricter Wuber shortcut: only shows rides that clearly save time (closer summon spot, real Polestar route from it, 30s added for the summon, must save a quarter of the trip) |
+| 1.8.2 | Each rider ahead in a Wuber queue adds 30 seconds (was 45) |
 | 1.8.1 | Summon wait guess is 45 seconds (was 2 minutes), and 45 seconds per rider ahead in the queue (was a minute) |
 | 1.8.0 | On long Polestar trips, a box under the arrow compares the route with a Wuber summon: time, price and time saved, click to open it in Wuber (`/rr wuber`) |
 | 1.7.0 | OneMoreQuest place links and waypoints go to Polestar's arrow, route and ground trail (`/rr omq` to toggle) |

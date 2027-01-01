@@ -15,6 +15,11 @@ local CACHE = 20          -- seconds a driver's leg estimate is kept
 local MAX_DRIVERS = 12    -- most drivers estimated per check
 local SUMMON_GUESS = 45   -- a summon's wait when the driver sends no average (usually 30s to a minute)
 local QUEUE_EACH = 30     -- extra wait per rider ahead in the queue
+local LOAD_PAD = 30       -- accepting the summon, the loading screen, getting moving again
+local MIN_SHARE = 0.25    -- a ride must also cut at least this share of the route
+local CLOSER = 0.75       -- the summon spot must be at most this share of your distance to the target
+local SPEED_CAP = 14      -- yards per second: no leg can be faster than this (fast mount); faster = a guess, skip
+local GUESS_SPEED = 7     -- Polestar's straight-line fallback speed: a leg at exactly this is a guess, skip
 
 local panel, rows = nil, {}
 local hiddenFor           -- target key the player closed the box for
@@ -71,6 +76,28 @@ local function Busy()
     return inInst and true or false
 end
 
+-- World position (continent, x, y in yards) of a 0-1 map point, or nil.
+local function World(map, x, y)
+    if not (C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D) then return nil end
+    local ok, cont, pos = pcall(C_Map.GetWorldPosFromMapPos, map, CreateVector2D(x, y))
+    if not (ok and cont and pos) then return nil end
+    local wx, wy = pos:GetXY()
+    if Secret(wx) or Secret(wy) then return nil end
+    return cont, wx, wy
+end
+
+local function MyWorld()
+    local map = C_Map.GetBestMapForUnit("player")
+    if not map then return nil end
+    local pos = C_Map.GetPlayerMapPosition(map, "player")
+    if not pos then return nil end
+    local x, y = pos:GetXY()
+    if Secret(x) or Secret(y) then return nil end
+    return World(map, x, y)
+end
+
+local function Dist(ax, ay, bx, by) return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
+
 local function TargetKey(t)
     return ("%d:%.3f:%.3f"):format(t.map, t.x, t.y)
 end
@@ -106,6 +133,12 @@ local function Compute()
     local okd, list = pcall(wub.Drivers)
     if not (okd and type(list) == "table") then return end
 
+    -- straight lines, for the sanity checks
+    local tc, tx, ty = World(t.map, t.x, t.y)
+    local mc, mx, my = MyWorld()
+    local myDist = (tc and mc == tc) and Dist(mx, my, tx, ty) or nil
+
+    local need = math.max(DB().wuberMin, route * MIN_SHARE)
     local now, found, checked = GetTime(), {}, 0
     for _, d in ipairs(list) do
         if checked >= MAX_DRIVERS then break end
@@ -113,11 +146,25 @@ local function Compute()
             and tonumber(d.mapID) and tonumber(d.x) and tonumber(d.y) and type(d.dest) == "string" then
             checked = checked + 1
             local leg = LegFrom(nav, d, t, key, now)
-            if leg then
-                local wait = (tonumber(d.avgSummon) or SUMMON_GUESS) + (tonumber(d.queue) or 0) * QUEUE_EACH
+            local dc, dx, dy = World(d.mapID, d.x, d.y)
+            local sane = leg ~= nil and leg > 0 and leg < route and dc ~= nil
+            if sane and dc == tc then
+                local dDist = Dist(dx, dy, tx, ty)
+                -- a leg quicker than a fast mount could cover it is a guess, not a route
+                if dDist / leg > SPEED_CAP then sane = false end
+                -- Polestar couldn't plan this one and fell back to a straight line: don't trust it
+                if math.abs(dDist / GUESS_SPEED - leg) <= math.max(2, leg * 0.02) then sane = false end
+                -- the summon spot has to be a lot closer to the target than you are
+                if myDist and dDist > myDist * CLOSER then sane = false end
+            elseif sane and mc == tc then
+                -- you're already on the target's continent and the summon spot isn't: never worth it
+                sane = false
+            end
+            if sane then
+                local wait = (tonumber(d.avgSummon) or SUMMON_GUESS) + (tonumber(d.queue) or 0) * QUEUE_EACH + LOAD_PAD
                 local total = wait + leg
                 local saves = route - total
-                if saves >= DB().wuberMin then
+                if saves >= need then
                     found[#found + 1] = { name = d.name, dest = d.dest, price = tonumber(d.price) or 0,
                         total = total, saves = saves, wait = wait }
                 end
@@ -302,8 +349,8 @@ function ns.ToggleWuber(arg)
     elseif arg == "test" then
         hiddenFor = nil
         best = { route = 1260, key = "test", options = {
-            { name = "Testlock", dest = "Booty Bay", price = 1500, total = 330, saves = 930, wait = 45 },
-            { name = "Otherlock", dest = "Gadgetzan", price = 800, total = 510, saves = 750, wait = 90 } } }
+            { name = "Testlock", dest = "Booty Bay", price = 1500, total = 330, saves = 930, wait = 75 },
+            { name = "Otherlock", dest = "Gadgetzan", price = 800, total = 510, saves = 750, wait = 105 } } }
         testUntil = GetTime() + 20
         Render()
         return
