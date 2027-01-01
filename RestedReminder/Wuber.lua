@@ -26,6 +26,7 @@ local hiddenFor           -- target key the player closed the box for
 local legCache = {}       -- driverKey..target -> { secs, at }
 local best                -- current suggestion list
 local testUntil = 0       -- /rr wuber test keeps its sample up this long
+local told                -- target key the chat heads-up was already given for
 
 local function Print(msg) print("|cff66ccffRested Reminder|r: " .. msg) end
 
@@ -94,6 +95,58 @@ local function MyWorld()
     local x, y = pos:GetXY()
     if Secret(x) or Secret(y) then return nil end
     return World(map, x, y)
+end
+
+-- Zone level ranges (English names), used when the game doesn't give them itself.
+-- Cities and other safe places are 0.
+local ZONE_LEVELS = {
+    ["Durotar"] = { 1, 10 }, ["Mulgore"] = { 1, 10 }, ["Tirisfal Glades"] = { 1, 10 }, ["Dun Morogh"] = { 1, 10 },
+    ["Elwynn Forest"] = { 1, 10 }, ["Teldrassil"] = { 1, 10 },
+    ["The Barrens"] = { 10, 25 }, ["Silverpine Forest"] = { 10, 20 }, ["Loch Modan"] = { 10, 20 },
+    ["Westfall"] = { 10, 20 }, ["Darkshore"] = { 10, 20 }, ["Redridge Mountains"] = { 15, 25 },
+    ["Stonetalon Mountains"] = { 15, 27 }, ["Ashenvale"] = { 18, 30 }, ["Duskwood"] = { 18, 30 },
+    ["Hillsbrad Foothills"] = { 20, 30 }, ["Wetlands"] = { 20, 30 }, ["Thousand Needles"] = { 25, 35 },
+    ["Alterac Mountains"] = { 30, 40 }, ["Arathi Highlands"] = { 30, 40 }, ["Desolace"] = { 30, 40 },
+    ["Stranglethorn Vale"] = { 30, 45 }, ["Badlands"] = { 35, 45 }, ["Swamp of Sorrows"] = { 35, 45 },
+    ["Dustwallow Marsh"] = { 35, 45 }, ["The Hinterlands"] = { 40, 50 }, ["Feralas"] = { 40, 50 },
+    ["Tanaris"] = { 40, 50 }, ["Searing Gorge"] = { 43, 50 }, ["Azshara"] = { 45, 55 },
+    ["Blasted Lands"] = { 45, 55 }, ["Felwood"] = { 48, 55 }, ["Un'Goro Crater"] = { 48, 55 },
+    ["Burning Steppes"] = { 50, 58 }, ["Western Plaguelands"] = { 51, 58 }, ["Eastern Plaguelands"] = { 53, 60 },
+    ["Deadwind Pass"] = { 55, 60 }, ["Silithus"] = { 55, 60 }, ["Winterspring"] = { 55, 60 },
+    ["Moonglade"] = { 0, 0 }, ["Orgrimmar"] = { 0, 0 }, ["Thunder Bluff"] = { 0, 0 }, ["Undercity"] = { 0, 0 },
+    ["Stormwind City"] = { 0, 0 }, ["Ironforge"] = { 0, 0 }, ["Darnassus"] = { 0, 0 },
+}
+
+-- The zone a map point is in: its name and level range (min, max), or just the name.
+local function ZoneOf(map)
+    local info = C_Map.GetMapInfo(map)
+    local guard = 0
+    while info and info.mapType and info.mapType > 3 and info.parentMapID and guard < 5 do
+        info = C_Map.GetMapInfo(info.parentMapID)
+        guard = guard + 1
+    end
+    if not info then return nil end
+    local lo, hi
+    if C_Map.GetMapLevels then
+        local ok, a, b = pcall(C_Map.GetMapLevels, info.mapID)
+        if ok and tonumber(a) and tonumber(b) and b > 0 then lo, hi = a, b end
+    end
+    if not lo then
+        local r = ZONE_LEVELS[info.name]
+        if r then lo, hi = r[1], r[2] end
+    end
+    return info.name, lo, hi
+end
+
+-- How safe a zone is at your level: label, color, short reason.
+local function Safety(lo, hi)
+    local me = UnitLevel("player") or 1
+    if not lo then return "Unknown", "ffaaaaaa", "no level info for this zone" end
+    if hi == 0 then return "Safe", "ff33ff33", "city or safe zone" end
+    if me >= hi then return "Safe", "ff33ff33", ("zone is %d-%d, you're %d"):format(lo, hi, me) end
+    if me >= lo then return "OK", "ffffff33", ("zone is %d-%d, mobs around your level"):format(lo, hi) end
+    if me >= lo - 3 then return "Risky", "ffff9933", ("zone is %d-%d, a bit above you"):format(lo, hi) end
+    return "Dangerous", "ffff3333", ("zone is %d-%d, well above your %d"):format(lo, hi, me)
 end
 
 local function Dist(ax, ay, bx, by) return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) end
@@ -165,8 +218,13 @@ local function Compute()
                 local total = wait + leg
                 local saves = route - total
                 if saves >= need then
+                    local zone, lo, hi = ZoneOf(d.mapID)
+                    local label, color, why = Safety(lo, hi)
                     found[#found + 1] = { name = d.name, dest = d.dest, price = tonumber(d.price) or 0,
-                        total = total, saves = saves, wait = wait }
+                        total = total, saves = saves, wait = wait, leg = leg, route = route,
+                        zone = zone, safe = label, safeColor = color, safeWhy = why,
+                        danger = tonumber(d.danger) or 0, queue = tonumber(d.queue) or 0,
+                        avg = tonumber(d.avgSummon), target = t.title }
                 end
             end
         end
@@ -184,6 +242,13 @@ local function Compute()
         end
     end
     best = { route = route, key = key, title = t.title, options = out }
+    if told ~= key then
+        told = key
+        local o = out[1]
+        Print(("Shortcut: Wuber to %s gets you there in %s instead of %s (saves %s) for %s. %s."):format(
+            o.dest, Clock(o.total), Clock(route), Clock(o.saves), Coins(o.price), "|c" .. o.safeColor .. o.safe .. "|r at your level"))
+        if DB().sound ~= false then pcall(PlaySound, (SOUNDKIT and SOUNDKIT.UI_MAP_WAYPOINT_SUPER_TRACK_ON) or 170270, "Master") end
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -222,15 +287,40 @@ local function MakeRow(i)
         if self.dest then OpenInWuber(self.dest) end
     end)
     b:SetScript("OnEnter", function(self)
-        if not self.dest then return end
+        local o = self.info
+        if not o then return end
+        local W = 1
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine("Wuber to " .. self.dest)
-        GameTooltip:AddLine("Opens this place in Wuber. You book the ride there.", 1, 1, 1, true)
-        if self.info then
-            GameTooltip:AddDoubleLine("Summon wait (about)", Clock(self.info.wait), 1, 1, 1, 1, 1, 1)
-            GameTooltip:AddDoubleLine("Then to the target", Clock(self.info.total - self.info.wait), 1, 1, 1, 1, 1, 1)
-            GameTooltip:AddDoubleLine("Warlock", self.info.name or "?", 1, 1, 1, 1, 1, 1)
+        GameTooltip:AddLine("Wuber to " .. o.dest)
+        if o.target then GameTooltip:AddLine("Going to: " .. o.target, 0.8, 0.8, 0.8) end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddDoubleLine("Polestar route (walking it)", Clock(o.route), W, W, W, W, W, W)
+        GameTooltip:AddDoubleLine("Wuber way, total", Clock(o.total), W, W, W, W, W, W)
+        GameTooltip:AddDoubleLine("|cff33ff33Time saved|r", "|cff33ff33" .. Clock(o.saves) .. "|r")
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("Wuber way, step by step", 1, 0.82, 0)
+        local avg = o.avg and Clock(o.avg) .. " (their average)" or Clock(SUMMON_GUESS) .. " (guess)"
+        GameTooltip:AddDoubleLine("  Warlock's wait", avg, W, W, W, W, W, W)
+        if o.queue > 0 then
+            GameTooltip:AddDoubleLine(("  %d ahead of you in queue"):format(o.queue), Clock(o.queue * QUEUE_EACH), W, W, W, W, W, W)
         end
+        GameTooltip:AddDoubleLine("  Summon and loading screen", Clock(LOAD_PAD), W, W, W, W, W, W)
+        GameTooltip:AddDoubleLine("  Then to your destination", Clock(o.leg), W, W, W, W, W, W)
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddDoubleLine("Cost", Coins(o.price), W, W, W, W, W, W)
+        local perMin = o.saves >= 60 and o.price / (o.saves / 60) or nil
+        if perMin and o.price > 0 then
+            GameTooltip:AddDoubleLine("  per minute saved", Coins(math.floor(perMin)), 0.7, 0.7, 0.7, 0.7, 0.7, 0.7)
+        end
+        GameTooltip:AddDoubleLine("Where you land", o.zone or "?", W, W, W, W, W, W)
+        GameTooltip:AddDoubleLine("Safe at your level?", "|c" .. o.safeColor .. o.safe .. "|r")
+        GameTooltip:AddLine("  " .. o.safeWhy, 0.7, 0.7, 0.7)
+        if o.danger > 0 then
+            GameTooltip:AddLine("  The Warlock says it's dangerous there right now", 1, 0.3, 0.3)
+        end
+        GameTooltip:AddDoubleLine("Warlock", o.name or "?", W, W, W, W, W, W)
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("Click to open this place in Wuber. You book the ride there.", 0.6, 0.8, 1, true)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", GameTooltip_Hide)
@@ -240,7 +330,7 @@ end
 
 local function Build()
     panel = CreateFrame("Frame", "RestedReminderShortcut", UIParent, "BackdropTemplate")
-    panel:SetSize(300, 90)
+    panel:SetSize(380, 90)
     panel:SetFrameStrata("MEDIUM")
     panel:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
     panel:SetBackdropColor(0.05, 0.06, 0.1, 0.85)
@@ -291,8 +381,8 @@ local function Render()
         if o then
             n = i
             r.dest, r.info = o.dest, o
-            r.text:SetText(("|cff9482c9Wuber|r to %s: %s  %s  |cff33ff33saves %s|r")
-                :format(o.dest, Clock(o.total), Coins(o.price), Clock(o.saves)))
+            r.text:SetText(("|cff9482c9Wuber|r to %s: %s  %s  |cff33ff33saves %s|r  |c%s%s|r")
+                :format(o.dest, Clock(o.total), Coins(o.price), Clock(o.saves), o.safeColor, o.safe))
             r:Show()
         else
             r.dest, r.info = nil, nil
@@ -349,8 +439,12 @@ function ns.ToggleWuber(arg)
     elseif arg == "test" then
         hiddenFor = nil
         best = { route = 1260, key = "test", options = {
-            { name = "Testlock", dest = "Booty Bay", price = 1500, total = 330, saves = 930, wait = 75 },
-            { name = "Otherlock", dest = "Gadgetzan", price = 800, total = 510, saves = 750, wait = 105 } } }
+            { name = "Testlock", dest = "Booty Bay", price = 1500, total = 330, saves = 930, wait = 75, leg = 255,
+              route = 1260, zone = "Stranglethorn Vale", safe = "OK", safeColor = "ffffff33",
+              safeWhy = "zone is 30-45, mobs around your level", danger = 0, queue = 0, avg = nil, target = "Sample quest" },
+            { name = "Otherlock", dest = "Gadgetzan", price = 800, total = 510, saves = 750, wait = 105, leg = 405,
+              route = 1260, zone = "Tanaris", safe = "Risky", safeColor = "ffff9933",
+              safeWhy = "zone is 40-50, a bit above you", danger = 1, queue = 1, avg = 45, target = "Sample quest" } } }
         testUntil = GetTime() + 20
         Render()
         return
