@@ -152,7 +152,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.11.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.11.0.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.11.1.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.11.1.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -224,7 +224,8 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.11.0 (current) | After 20 seconds the Wuber shortcut box shrinks to a small Wuber icon instead of going away: hover for the options, click to open the box again, right click to dismiss |
+| 1.11.1 (current) | The Wuber shortcut box and icon sit below Polestar's travel button (Hearth, Astral Recall and so on) instead of under it |
+| 1.11.0 | After 20 seconds the Wuber shortcut box shrinks to a small Wuber icon instead of going away: hover for the options, click to open the box again, right click to dismiss |
 | 1.10.2 | The Wuber shortcut box fades after 20 seconds (hover keeps it up) and comes back for the next destination (`/rr wuber fade`) |
 | 1.10.1 | Bigger, easier to read text on the Wuber shortcut toast and box, and both size themselves to fit the text |
 | 1.10.0 | RestedXP guide steps go to Polestar's arrow, route lines and ground trail (`/rr rxp`) |

@@ -347,12 +347,39 @@ local function OpenInWuber(dest)
     end
 end
 
+-- Screen bottom and centre of a frame, in UIParent units.
+local function Edge(fr)
+    if not (fr and fr:IsShown() and fr:GetBottom()) then return nil end
+    local k = fr:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    local l, r = fr:GetLeft(), fr:GetRight()
+    return fr:GetBottom() * k, l and r and (l + r) / 2 * k
+end
+
+local hookedButton = false
 local function Place(f)
     f = f or panel
     f:ClearAllPoints()
     local arrow = _G.PolestarNavArrow
     if arrow and arrow:IsShown() and not DB().wuberPoint then
-        f:SetPoint("TOP", arrow, "BOTTOM", 0, -6)
+        -- under the arrow, and under Polestar's travel button (Hearth, Astral Recall...) when it's up
+        local btn = _G.PolestarTravelButton
+        if btn and not hookedButton then
+            hookedButton = true
+            local again = function() C_Timer.After(0, function()
+                if panel and panel:IsShown() then Place(panel) end
+                if mini and mini:IsShown() then Place(mini) end
+            end) end
+            btn:HookScript("OnShow", again)
+            btn:HookScript("OnHide", again)
+        end
+        local bottom, cx = Edge(arrow)
+        local bb = Edge(btn)
+        if bottom and cx then
+            if bb and bb < bottom then bottom = bb end
+            f:SetPoint("TOP", UIParent, "BOTTOMLEFT", cx, bottom - 10)
+        else
+            f:SetPoint("TOP", arrow, "BOTTOM", 0, -6)
+        end
     else
         local p = DB().wuberPoint or { "CENTER", "UIParent", "CENTER", 0, -180 }
         f:SetPoint(p[1], UIParent, p[3], p[4], p[5])
