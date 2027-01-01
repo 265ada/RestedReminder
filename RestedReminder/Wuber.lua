@@ -27,6 +27,7 @@ local legCache = {}       -- driverKey..target -> { secs, at }
 local best                -- current suggestion list
 local testUntil = 0       -- /rr wuber test keeps its sample up this long
 local told                -- target key the chat heads-up was already given for
+local shownKey, shownAt   -- the destination the box is up for, and since when
 
 local function Print(msg) print("|cff66ccffRested Reminder|r: " .. msg) end
 
@@ -35,6 +36,7 @@ local function DB()
     local db = RestedReminderDB
     if db.wuber == nil then db.wuber = true end
     if db.wuberMin == nil then db.wuberMin = 180 end
+    if db.wuberFade == nil then db.wuberFade = 20 end
     return db
 end
 
@@ -426,6 +428,23 @@ local function Build()
         local a, _, r, x, y = self:GetPoint()
         DB().wuberPoint = { a, "UIParent", r, x, y }
     end)
+    -- fades out after a while (hovering holds it), then stays hidden until a new destination
+    panel:SetScript("OnUpdate", function(self)
+        local fade = DB().wuberFade or 0
+        if fade <= 0 or not shownAt then self:SetAlpha(1) return end
+        if self:IsMouseOver() then shownAt = GetTime() - math.min(GetTime() - shownAt, fade - 3); self:SetAlpha(1) return end
+        local left = fade - (GetTime() - shownAt)
+        if left <= 0 then
+            hiddenFor = shownKey
+            testUntil = 0
+            self:Hide()
+            self:SetAlpha(1)
+        elseif left < 1 then
+            self:SetAlpha(left)
+        else
+            self:SetAlpha(1)
+        end
+    end)
     panel:Hide()
 
     panel.title = panel:CreateFontString(nil, "OVERLAY")
@@ -447,7 +466,7 @@ local function Build()
     Font(panel.hint, 13)
     panel.hint:SetTextColor(0.6, 0.6, 0.6)
     panel.hint:SetPoint("BOTTOMLEFT", 14, 9)
-    panel.hint:SetText("Click a Wuber line to open it  |  Shift-drag to move")
+    panel.hint:SetText("Click a Wuber line to open it  |  Shift-drag to move  |  Hover to keep it up")
 end
 
 local function Render()
@@ -456,6 +475,7 @@ local function Render()
         return
     end
     if not panel then Build() end
+    if best.key ~= shownKey then shownKey, shownAt = best.key, GetTime() end
     local r1 = rows[1]
     r1.dest, r1.info = nil, nil
     r1.text:SetText(("|cffffd100Polestar route:|r %s"):format(Clock(best.route)))
@@ -520,6 +540,15 @@ function ns.ToggleWuber(arg)
     elseif arg == "on" or arg == "off" then
         db.wuber = arg == "on"
         Print("Wuber shortcut " .. (db.wuber and "on" or "off"))
+    elseif arg and arg:match("^fade") then
+        local secs = tonumber(arg:match("^fade(%d+)") or "")
+        if secs then
+            db.wuberFade = secs
+            Print(secs == 0 and "Shortcut box stays up (no fade)." or ("Shortcut box fades after %d seconds."):format(secs))
+        else
+            Print("Use /rr wuber fade 20 (seconds, 0 = never fade)")
+        end
+        return
     elseif arg == "reset" then
         db.wuberPoint = nil
         Print("Shortcut box goes back under Polestar's arrow.")
@@ -532,7 +561,8 @@ function ns.ToggleWuber(arg)
             { name = "Otherlock", dest = "Gadgetzan", price = 800, total = 510, saves = 750, wait = 105, leg = 405,
               route = 1260, zone = "Tanaris", safe = "Risky", safeColor = "ffff9933",
               safeWhy = "zone is 40-50, a bit above you", danger = 1, queue = 1, avg = 45, target = "Sample quest" } } }
-        testUntil = GetTime() + 20
+        testUntil = GetTime() + 30
+        shownKey = nil
         Render()
         ns.WuberToast(best.options[1])
         return

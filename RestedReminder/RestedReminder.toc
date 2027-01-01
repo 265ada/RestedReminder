@@ -2,7 +2,7 @@
 ## Title: Rested Reminder
 ## Notes: Reminds you to log out at an inn, points you to the nearest one, and tracks rested XP on all your characters, shows Wuber shortcuts on long Polestar trips, and sends RestedXP guide steps to Polestar.
 ## Author: Angelo
-## Version: 1.10.1
+## Version: 1.10.2
 ## OptionalDeps: QuestieDB, Polestar, DaylightRecipes, OneMoreQuest, Wuber, RXPGuides
 ## SavedVariables: RestedReminderDB
 

@@ -94,7 +94,7 @@ If you use **Polestar** and **Wuber**:
 - Hover a Wuber line for the full breakdown: Polestar route vs the Wuber way and the time saved, the Warlock's wait, your place in their queue, the summon and loading screen, **the walk from the summon spot to your Polestar destination**, the cost and cost per minute saved, where you land and why it's safe or not, and a warning if the Warlock says it's dangerous there right now
 - Click a Wuber line and Wuber opens on that place, where you book the ride like normal
 - It only shows when it saves at least 3 minutes. Change that with `/rr wuber 5` (minutes)
-- Hidden in combat, in dungeons and on flights. The X hides it until Polestar picks a new target. Shift drag to move it, `/rr wuber reset` to put it back under the arrow
+- Hidden in combat, in dungeons and on flights. It fades out by itself after 20 seconds (hovering keeps it up) and comes back for the next destination. `/rr wuber fade 30` changes the time, `/rr wuber fade 0` keeps it up. The X hides it right away until Polestar picks a new target. Shift drag to move it, `/rr wuber reset` to put it back under the arrow
 - `/rr wuber test` shows a sample box, `/rr wuber` (or `on` / `off`) turns it on or off
 
 Times are estimates: Polestar's own travel time for each part, plus the Warlock's average summon time (45 seconds if they don't share one), 30 seconds for each rider ahead of you in their queue, and 30 seconds for the summon itself (accepting, loading screen, getting moving).
@@ -152,7 +152,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.10.1.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.10.1.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.10.2.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.10.2.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -173,7 +173,7 @@ You can use `/rr` or `/restedreminder`.
 | `/rr glowey` | Turns passing Glowey's Recipes' map pins to Polestar on or off (`/rr glowey on`, `/rr glowey off`) |
 | `/rr omq` | Turns OneMoreQuest place links and waypoints going to Polestar on or off (`/rr omq on`, `/rr omq off`) |
 | `/rr rxp` | Turns RestedXP steps going to Polestar on or off (`on`, `off`), `/rr rxp now` sends the current step again |
-| `/rr wuber` | Turns the Wuber shortcut box on or off (`on`, `off`), `/rr wuber 5` sets the minimum time saved in minutes, `/rr wuber test` shows a sample, `/rr wuber reset` moves it back under the arrow |
+| `/rr wuber` | Turns the Wuber shortcut box on or off (`on`, `off`), `/rr wuber 5` sets the minimum time saved in minutes, `/rr wuber test` shows a sample, `/rr wuber fade 20` sets the fade time in seconds (0 = never), `/rr wuber reset` moves it back under the arrow |
 | `/rr sound` | Toggles the alert sound on or off (it's on by default) |
 | `/rr reset` | Puts the popup back in its default spot |
 | `/rr` | Lists the commands in chat |
@@ -224,7 +224,8 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.10.1 (current) | Bigger, easier to read text on the Wuber shortcut toast and box, and both size themselves to fit the text |
+| 1.10.2 (current) | The Wuber shortcut box fades after 20 seconds (hover keeps it up) and comes back for the next destination (`/rr wuber fade`) |
+| 1.10.1 | Bigger, easier to read text on the Wuber shortcut toast and box, and both size themselves to fit the text |
 | 1.10.0 | RestedXP guide steps go to Polestar's arrow, route lines and ground trail (`/rr rxp`) |
 | 1.9.0 | Wuber shortcut: safe at your level rating, full hover breakdown (walk time after the summon, cost per minute saved, danger warning), toast with a sound when a shortcut shows up |
 | 1.8.3 | Stricter Wuber shortcut: only shows rides that clearly save time (closer summon spot, real Polestar route from it, 30s added for the summon, must save a quarter of the trip) |

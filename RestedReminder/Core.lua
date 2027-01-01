@@ -433,7 +433,8 @@ SlashCmdList.RESTEDREMINDER = function(msg)
     elseif cmd == "omq" then
         ns.ToggleOMQ((msg or ""):lower():match("^%S+%s+(%S+)"))
     elseif cmd == "wuber" then
-        ns.ToggleWuber((msg or ""):lower():match("^%S+%s+(%S+)"))
+        local a, b = (msg or ""):lower():match("^%S+%s+(%S+)%s*(%S*)")
+        ns.ToggleWuber(a == "fade" and ("fade" .. b) or a)
     elseif cmd == "rxp" then
         ns.ToggleRXP((msg or ""):lower():match("^%S+%s+(%S+)"))
     else
