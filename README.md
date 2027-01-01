@@ -68,6 +68,23 @@ If you use **OneMoreQuest** and **Polestar**:
 
 How: it registers through OneMoreQuest's public API (`OneMoreQuestAPI`) and, for the place links, reads the quest and spot from the link you clicked and checks it against OneMoreQuest's `GetQuestPlaces`. Nothing of OneMoreQuest is changed.
 
+### Wuber shortcut on long trips
+
+If you use **Polestar** and **Wuber**:
+
+- When Polestar's route to where you're going would take a while, Rested Reminder checks the Warlocks open on Wuber
+- If getting summoned to one of them and going the rest of the way is a lot faster, a small box shows up under Polestar's arrow with both options:
+  - **Polestar route:** how long the normal way takes
+  - **Wuber to <place>:** how long the summon way takes, what it costs, and how much time it saves (up to two places)
+- Click a Wuber line and Wuber opens on that place, where you book the ride like normal. Hover it to see the summon wait, the rest of the trip and the Warlock
+- It only shows when it saves at least 3 minutes. Change that with `/rr wuber 5` (minutes)
+- Hidden in combat, in dungeons and on flights. The X hides it until Polestar picks a new target. Shift drag to move it, `/rr wuber reset` to put it back under the arrow
+- `/rr wuber test` shows a sample box, `/rr wuber` (or `on` / `off`) turns it on or off
+
+Times are estimates: Polestar's own travel time for each part, plus the Warlock's average summon time (2 minutes if they don't share one) and a minute for each rider ahead of you in their queue.
+
+How: it reads Polestar's public API (`Polestar.Nav.API`: Target, Estimate, Follow) and Wuber's public `WuberAPI.Drivers()`. Opening the place uses Wuber's own `/wuber <place>`. Nothing of either addon is changed, and a ride always needs your own click in Wuber.
+
 ### Rested XP on all your characters
 
 Every character saves its rested XP when you log in, gain XP, level up, step in or out of an inn, and log out. From that, the addon works out how much rested each alt has built up since, so you can check them all without logging in.
@@ -112,7 +129,7 @@ It doesn't read any combat data, so the Midnight/Forever addon restrictions (sec
 
 ## Install
 
-1. Download the latest zip: [RestedReminder-v1.7.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.7.0.zip) (or use the green **Code** button, then **Download ZIP**)
+1. Download the latest zip: [RestedReminder-v1.8.0.zip](https://github.com/265ada/RestedReminder/raw/main/downloads/RestedReminder-v1.8.0.zip) (or use the green **Code** button, then **Download ZIP**)
 2. Copy the `RestedReminder` folder (the one with `RestedReminder.toc` inside) into:
    ```
    C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\
@@ -132,6 +149,7 @@ You can use `/rr` or `/restedreminder`.
 | `/rr alts` | Opens the list of all your characters and how much rested XP each has |
 | `/rr glowey` | Turns passing Glowey's Recipes' map pins to Polestar on or off (`/rr glowey on`, `/rr glowey off`) |
 | `/rr omq` | Turns OneMoreQuest place links and waypoints going to Polestar on or off (`/rr omq on`, `/rr omq off`) |
+| `/rr wuber` | Turns the Wuber shortcut box on or off (`on`, `off`), `/rr wuber 5` sets the minimum time saved in minutes, `/rr wuber test` shows a sample, `/rr wuber reset` moves it back under the arrow |
 | `/rr sound` | Toggles the alert sound on or off (it's on by default) |
 | `/rr reset` | Puts the popup back in its default spot |
 | `/rr` | Lists the commands in chat |
@@ -182,7 +200,8 @@ The installed addon also keeps a copy of each older version in `AddOns\RestedRem
 
 | Version | What changed |
 |---|---|
-| 1.7.0 (current) | OneMoreQuest place links and waypoints go to Polestar's arrow, route and ground trail (`/rr omq` to toggle) |
+| 1.8.0 (current) | On long Polestar trips, a box under the arrow compares the route with a Wuber summon: time, price and time saved, click to open it in Wuber (`/rr wuber`) |
+| 1.7.0 | OneMoreQuest place links and waypoints go to Polestar's arrow, route and ground trail (`/rr omq` to toggle) |
 | 1.6.0 | Glowey's Recipes map pins are handed to Polestar's arrow, route and ground trail (`/rr glowey` to toggle) |
 | 1.5.0 | Rested XP for all your characters: info bar data text with a per character tooltip, `/rr alts` window, and a page under Options > AddOns |
 | 1.4.0 | With Polestar installed, Waypoint gives you Polestar's arrow, route lines and dotted ground trail to the inn, and lets go once you're resting |

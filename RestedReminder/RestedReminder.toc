@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Rested Reminder
-## Notes: Reminds you to log out at an inn, points you to the nearest one, and tracks rested XP on all your characters.
+## Notes: Reminds you to log out at an inn, points you to the nearest one, and tracks rested XP on all your characters, and shows Wuber shortcuts on long Polestar trips.
 ## Author: Angelo
-## Version: 1.7.0
-## OptionalDeps: QuestieDB, Polestar, DaylightRecipes, OneMoreQuest
+## Version: 1.8.0
+## OptionalDeps: QuestieDB, Polestar, DaylightRecipes, OneMoreQuest, Wuber
 ## SavedVariables: RestedReminderDB
 
 Libs\LibStub\LibStub.lua
@@ -14,3 +14,4 @@ Core.lua
 Alts.lua
 Glowey.lua
 OneMoreQuest.lua
+Wuber.lua
